@@ -67,8 +67,6 @@ Transparent scoring breakdown shown to all users.
 
 ### Installation
 ```bash
-# Clone or navigate to project
-cd C:\Users\John\ Sotto\OneDrive\Desktop\HAPAG
 
 # Install dependencies
 npm install
