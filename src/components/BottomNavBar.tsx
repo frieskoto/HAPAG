@@ -5,8 +5,6 @@ import {
   Sparkles,
   Bell,
   User,
-  Compass,
-  Heart,
   Truck,
   CheckCircle2,
   BarChart3,
@@ -33,27 +31,25 @@ export function BottomNavBar({ activeRole, activeTab, unreadNotifCount, onSelect
   const navConfigs: Record<string, NavItem[]> = {
     donor: [
       { id: 'home', label: 'Home', icon: Home },
-      { id: 'donations', label: 'My Donations', icon: Package },
-      { id: 'smartmatch', label: 'SmartMatch', icon: Sparkles },
+      { id: 'donations', label: 'Donations', icon: Package },
       { id: 'notifications', label: 'Alerts', icon: Bell, badge: unreadNotifCount },
       { id: 'profile', label: 'Profile', icon: User },
     ],
     organization: [
       { id: 'home', label: 'Home', icon: Home },
-      { id: 'discover', label: 'Discover', icon: Compass },
-      { id: 'offers', label: 'Offers', icon: Heart },
+      { id: 'smartmatch', label: 'SmartMatch', icon: Sparkles },
       { id: 'notifications', label: 'Alerts', icon: Bell, badge: unreadNotifCount },
       { id: 'profile', label: 'Profile', icon: User },
     ],
     volunteer: [
       { id: 'home', label: 'Home', icon: Home },
-      { id: 'assignments', label: 'Assignments', icon: Truck },
-      { id: 'activities', label: 'Activities', icon: CheckCircle2 },
+      { id: 'assignments', label: 'Tasks', icon: Truck },
+      { id: 'activities', label: 'Activity', icon: CheckCircle2 },
       { id: 'notifications', label: 'Alerts', icon: Bell, badge: unreadNotifCount },
       { id: 'profile', label: 'Profile', icon: User },
     ],
     admin: [
-      { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+      { id: 'dashboard', label: 'Home', icon: BarChart3 },
       { id: 'users', label: 'Users', icon: Users },
       { id: 'donations', label: 'Donations', icon: Package },
       { id: 'reports', label: 'Reports', icon: FileText },
@@ -64,7 +60,7 @@ export function BottomNavBar({ activeRole, activeTab, unreadNotifCount, onSelect
   const items = navConfigs[activeRole] || navConfigs.donor;
 
   return (
-    <nav className="bg-white border-t border-[#F3ECE1] px-2 py-2 flex items-center justify-around shrink-0 shadow-[0_-4px_16px_rgba(27,67,50,0.06)] z-20">
+    <nav className="sticky bottom-0 z-20 flex shrink-0 items-stretch justify-around border-t border-[#E2E8F0] bg-white px-1 pb-1 pt-0 md:hidden">
       {items.map((item) => {
         const Icon = item.icon;
         const isActive = activeTab === item.id;
@@ -72,21 +68,26 @@ export function BottomNavBar({ activeRole, activeTab, unreadNotifCount, onSelect
           <button
             key={item.id}
             onClick={() => onSelectTab(item.id)}
-            className={`relative flex flex-col items-center justify-center py-1 px-2 rounded-2xl transition min-w-[60px] cursor-pointer ${
-              isActive ? 'text-[#E85D04] bg-[#F48C06]/10' : 'text-stone-500 hover:text-[#1B4332]'
+            aria-current={isActive ? 'page' : undefined}
+            className={`relative flex flex-1 cursor-pointer flex-col items-center justify-center gap-1 py-2 transition ${
+              isActive ? 'text-[#1E3A5F]' : 'text-[#64748B] hover:text-[#1E3A5F]'
             }`}
           >
+            <span
+              aria-hidden="true"
+              className={`absolute top-0 h-[2px] w-8 rounded-full transition-colors ${
+                isActive ? 'bg-[#DC4C3E]' : 'bg-transparent'
+              }`}
+            />
             <div className="relative">
-              <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.4px]' : 'stroke-[1.9px]'}`} />
+              <Icon className={`h-[19px] w-[19px] ${isActive ? 'stroke-[2.2px]' : 'stroke-[1.7px]'}`} />
               {item.badge && item.badge > 0 && (
-                <span className="absolute -top-1.5 -right-2 w-4 h-4 rounded-full bg-[#E85D04] text-white text-[9px] font-bold flex items-center justify-center">
+                <span className="ref absolute -right-2 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#DC4C3E] text-[9px] font-semibold text-white">
                   {item.badge}
                 </span>
               )}
             </div>
-            <span className={`text-[10px] mt-0.5 font-semibold ${isActive ? 'text-[#1B4332]' : ''}`}>
-              {item.label}
-            </span>
+            <span className="text-[10.5px] font-medium leading-none">{item.label}</span>
           </button>
         );
       })}

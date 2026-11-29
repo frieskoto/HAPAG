@@ -1,5 +1,5 @@
-import React from 'react';
-import { BarChart3, AlertTriangle, Users, Package, TrendingUp, ChevronRight } from 'lucide-react';
+import { AlertTriangle, Users, Package, TrendingUp, ChevronRight, MapPin } from 'lucide-react';
+import { MapView, getCityCoords } from '../../components';
 
 interface AdminDashboardProps {
   users: any[];
@@ -20,128 +20,173 @@ export function AdminDashboardScreen({
 }: AdminDashboardProps) {
   const pendingVerifications = users.filter((u) => u.verificationStatus === 'Pending').length;
   const verifiedUsers = users.filter((u) => u.verified).length;
-  const activeAte = donations.filter((d) => !['Distributed', 'Cancelled'].includes(d.status)).length;
+  const activeDonations = donations.filter((d) => !['Distributed', 'Cancelled'].includes(d.status)).length;
   const openIssues = issues.filter((i) => i.status === 'Open').length;
 
+  const metrics = [
+    { label: 'Accounts', value: users.length, hint: 'All roles' },
+    { label: 'Verified', value: verifiedUsers, hint: 'Documents checked' },
+    { label: 'Active donations', value: activeDonations, hint: 'In the system' },
+    { label: 'Open issues', value: openIssues, hint: 'Food safety' },
+  ];
+
   return (
-    <div className="space-y-4">
-      {/* Header Card */}
-      <div className="p-4 rounded-3xl bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] text-white shadow-lg">
-        <div className="flex items-center justify-between mb-2">
-          <h1 className="text-lg font-extrabold">Admin Dashboard</h1>
-          <BarChart3 className="w-5 h-5 text-[#F48C06]" />
-        </div>
-        <p className="text-xs text-[#D8F3DC] mb-4">Platform operations & food safety oversight</p>
-      </div>
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="space-y-4">
+        <section className="rounded-2xl bg-[#1E3A5F] p-5 text-[#F8FAFC] xl:p-6">
+          <p className="text-[11px] font-medium text-[#93B4D4]">HAPAG operations</p>
+          <h1 className="mt-1.5 text-[24px] font-semibold leading-tight tracking-tight text-white xl:text-[28px]">
+            Admin home
+          </h1>
+          <p className="mt-1.5 max-w-[42ch] text-[12px] leading-relaxed text-[#A9C6E4]">
+            Verification queue, food-safety issues and every live donation in one place.
+          </p>
+        </section>
 
-      {/* Key Metrics Grid */}
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="p-3.5 rounded-2xl bg-white border border-[#F3ECE1] shadow-sm">
-          <p className="text-[11px] text-stone-500 font-semibold">Total Users</p>
-          <p className="text-xl font-extrabold text-[#1B4332] mt-0.5">{users.length}</p>
-          <span className="text-[10px] text-stone-500">All roles</span>
-        </div>
-        <div className="p-3.5 rounded-2xl bg-white border border-[#F3ECE1] shadow-sm">
-          <p className="text-[11px] text-stone-500 font-semibold">Verified</p>
-          <p className="text-xl font-extrabold text-[#2D6A4F] mt-0.5">{verifiedUsers}</p>
-          <span className="text-[10px] text-stone-500">Doc checked</span>
-        </div>
-        <div className="p-3.5 rounded-2xl bg-white border border-[#F3ECE1] shadow-sm">
-          <p className="text-[11px] text-stone-500 font-semibold">Active Donations</p>
-          <p className="text-xl font-extrabold text-[#E85D04] mt-0.5">{activeAte}</p>
-          <span className="text-[10px] text-stone-500">In system</span>
-        </div>
-        <div className="p-3.5 rounded-2xl bg-white border border-[#F3ECE1] shadow-sm">
-          <p className="text-[11px] text-stone-500 font-semibold">Open Issues</p>
-          <p className="text-xl font-extrabold text-red-600 mt-0.5">{openIssues}</p>
-          <span className="text-[10px] text-stone-500">Food safety</span>
-        </div>
-      </div>
-
-      {/* Pending Verifications Alert */}
-      {pendingVerifications > 0 && (
-        <div className="p-3.5 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-between gap-3">
-          <div className="flex items-start gap-2.5">
-            <div className="p-2 rounded-xl bg-orange-100 text-orange-600 shrink-0 mt-0.5">
-              <AlertTriangle className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-xs font-extrabold text-orange-900">
-                {pendingVerifications} Pending Verification{pendingVerifications !== 1 ? 's' : ''}
-              </h3>
-              <p className="text-[11px] text-orange-800 leading-snug mt-0.5">
-                Donor & organization documents awaiting admin review.
-              </p>
-            </div>
+        <section className="surface overflow-hidden">
+          <div className="grid grid-cols-2">
+            {metrics.map((m, i) => (
+              <div
+                key={m.label}
+                className={`p-4 ${i % 2 === 0 ? 'border-r border-[#E2E8F0]' : ''} ${
+                  i < 2 ? 'border-b border-[#E2E8F0]' : ''
+                }`}
+              >
+                <p className="text-[11.5px] font-medium text-[#64748B]">{m.label}</p>
+                <p className="num mt-1 text-[24px] font-semibold leading-none text-[#1E3A5F]">{m.value}</p>
+                <p className="mt-1.5 text-[11px] text-[#94A3B8]">{m.hint}</p>
+              </div>
+            ))}
           </div>
-          <button
-            onClick={onGoToUsers}
-            className="px-3 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-bold shrink-0 transition cursor-pointer"
-          >
-            Review
+        </section>
+
+        {pendingVerifications > 0 && (
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-[#FDEBC8] bg-[#FFFBEB] p-3.5">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#A8372B]" />
+              <div>
+                <h3 className="text-[12.5px] font-semibold text-[#6E4E0C]">
+                  {pendingVerifications} account{pendingVerifications !== 1 ? 's' : ''} awaiting verification
+                </h3>
+                <p className="mt-0.5 text-[11.5px] leading-snug text-[#8A5A0A]">
+                  Shop and organization documents need a decision.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={onGoToUsers}
+              className="shrink-0 cursor-pointer rounded-md bg-[#A8372B] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#5C2B26]"
+            >
+              Review
+            </button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <button onClick={onGoToUsers} className="surface cursor-pointer p-3.5 text-left transition hover:border-[#CBD5E1]">
+            <span className="flex items-center gap-2 text-[12px] font-semibold text-[#1E3A5F]">
+              <Users className="h-4 w-4 text-[#3B6EA5]" /> Verification
+            </span>
+            <span className="mt-1 block text-[11px] text-[#94A3B8]">Approve or reject accounts</span>
+          </button>
+          <button onClick={onGoToDonations} className="surface cursor-pointer p-3.5 text-left transition hover:border-[#CBD5E1]">
+            <span className="flex items-center gap-2 text-[12px] font-semibold text-[#1E3A5F]">
+              <Package className="h-4 w-4 text-[#DC4C3E]" /> Donations
+            </span>
+            <span className="mt-1 block text-[11px] text-[#94A3B8]">Follow live flows and issues</span>
           </button>
         </div>
-      )}
 
-      {/* Quick Action Buttons */}
-      <div className="grid grid-cols-2 gap-2.5">
         <button
-          onClick={onGoToUsers}
-          className="p-3.5 rounded-2xl bg-white border border-[#F3ECE1] hover:bg-[#FDFBF7] transition cursor-pointer text-left"
+          onClick={onGoToReports}
+          className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#EFF6FF] bg-[#EFF6FF] p-3.5 text-left transition hover:border-[#A9C6E4]"
         >
-          <div className="flex items-center gap-2 mb-1">
-            <Users className="w-4 h-4 text-[#2D6A4F]" />
-            <span className="text-[11px] font-bold text-[#1B4332]">User Verification</span>
-          </div>
-          <p className="text-[9px] text-stone-500">Review & approve accounts</p>
+          <span className="flex items-center gap-2.5">
+            <TrendingUp className="h-4 w-4 text-[#1E3A5F]" />
+            <span>
+              <span className="block text-[12px] font-semibold text-[#1E3A5F]">Impact analytics</span>
+              <span className="block text-[11px] text-[#2A4A6E]">Servings, families and monthly trend</span>
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 text-[#1E3A5F]" />
         </button>
-        <button
-          onClick={onGoToDonations}
-          className="p-3.5 rounded-2xl bg-white border border-[#F3ECE1] hover:bg-[#FDFBF7] transition cursor-pointer text-left"
-        >
-          <div className="flex items-center gap-2 mb-1">
-            <Package className="w-4 h-4 text-[#E85D04]" />
-            <span className="text-[11px] font-bold text-[#1B4332]">Donations & Issues</span>
-          </div>
-          <p className="text-[9px] text-stone-500">Food safety oversight</p>
-        </button>
-      </div>
 
-      {/* Reports & Analytics */}
-      <div
-        onClick={onGoToReports}
-        className="p-3.5 rounded-2xl bg-gradient-to-br from-[#D8F3DC] to-[#E8F5E0] border border-[#B7E4C7] cursor-pointer hover:shadow-md transition"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <TrendingUp className="w-5 h-5 text-[#2D6A4F]" />
-            <div>
-              <h3 className="text-xs font-extrabold text-[#1B4332]">Impact Analytics</h3>
-              <p className="text-[9px] text-stone-600">System-wide metrics & reports</p>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[#2D6A4F]" />
+        <div className="surface p-4">
+          <h3 className="mb-2.5 text-[12px] font-semibold text-[#1E3A5F]">System status</h3>
+          <dl className="divide-y divide-[#E2E8F0] text-[11.5px]">
+            {[
+              ['Database', 'Operational'],
+              ['SmartMatch engine', 'Active'],
+              ['Notifications queue', 'Running'],
+            ].map(([label, value]) => (
+              <div key={label} className="flex items-center justify-between py-1.5 first:pt-0 last:pb-0">
+                <dt className="text-[#64748B]">{label}</dt>
+                <dd className="flex items-center gap-1.5 font-medium text-[#1E3A5F]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#3B6EA5]" aria-hidden="true" />
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
 
-      {/* System Health */}
-      <div className="p-3.5 rounded-2xl bg-white border border-[#F3ECE1]">
-        <h3 className="text-xs font-extrabold text-[#1B4332] mb-2">System Health</h3>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-[10px]">
-            <span className="text-stone-600">Database Status</span>
-            <span className="px-2 py-1 rounded-full bg-green-100 text-green-800 font-bold">🟢 Operational</span>
+      <section className="surface p-3.5">
+        <div className="mb-3 flex items-start justify-between gap-3 px-0.5">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#1E3A5F]">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#DC4C3E]" />
+              Platform activity
+            </h2>
+            <p className="mt-0.5 pl-5 text-[11px] text-[#94A3B8]">
+              Live donations and verified organizations
+            </p>
           </div>
-          <div className="flex items-center justify-between text-[10px]">
-            <span className="text-stone-600">SmartMatch Engine</span>
-            <span className="px-2 py-1 rounded-full bg-green-100 text-green-800 font-bold">🟢 Active</span>
-          </div>
-          <div className="flex items-center justify-between text-[10px]">
-            <span className="text-stone-600">Notifications Queue</span>
-            <span className="px-2 py-1 rounded-full bg-green-100 text-green-800 font-bold">🟢 Running</span>
-          </div>
+          <span className="hidden shrink-0 rounded-full border border-[#E2E8F0] px-2.5 py-1 text-[10.5px] font-medium text-[#64748B] sm:inline-flex">
+            Tap a pin
+          </span>
         </div>
-      </div>
+
+        <div className="h-[55vh] min-h-[360px] max-h-[560px] w-full overflow-hidden rounded-xl border border-[#E2E8F0] xl:h-[72vh] xl:min-h-[520px] xl:max-h-[760px]">
+          <MapView
+            center={[121.0244, 14.5995]}
+            zoom={11}
+            items={[
+              ...donations
+                .filter((d) => !['Distributed', 'Cancelled'].includes(d.status))
+                .map((d) => ({
+                  id: d.id,
+                  lng: d.lng ?? getCityCoords(d.donorCity)[0],
+                  lat: d.lat ?? getCityCoords(d.donorCity)[1],
+                  name: `${d.donorName}: ${d.foodName}`,
+                  subtitle: `${d.quantity} ${d.unit} • ${d.status} • ${d.storageReq}`,
+                  type: 'donation' as const,
+                })),
+              ...users
+                .filter((u) => u.role === 'organization' && u.verified && !u.suspended)
+                .map((o) => ({
+                  id: o.id,
+                  lng: o.lng ?? getCityCoords(o.city)[0],
+                  lat: o.lat ?? getCityCoords(o.city)[1],
+                  name: o.orgName,
+                  subtitle: `${o.city} • Serves ${o.peopleServed} • ${o.urgency} need`,
+                  type: 'organization' as const,
+                  urgency: o.urgency,
+                })),
+              ...users
+                .filter((u) => u.role === 'volunteer' && u.verified && u.available)
+                .map((v) => ({
+                  id: v.id,
+                  lng: v.lng ?? getCityCoords(v.city.split(' / ')[0])[0],
+                  lat: v.lat ?? getCityCoords(v.city.split(' / ')[0])[1],
+                  name: `${v.name} (Volunteer)`,
+                  subtitle: `${v.vehicleType} • ${v.rating}★`,
+                  type: 'volunteer' as const,
+                })),
+            ]}
+          />
+        </div>
+      </section>
     </div>
   );
 }

@@ -7,6 +7,7 @@ HAPAG/
 ├── README.md                 # Project overview & quick start
 ├── CHANGELOG.md              # Version history & feature tracking
 ├── FILE_STRUCTURE.md         # This file
+├── HANDOFF.md                # Session handoff document
 ├── package.json              # Dependencies & scripts
 ├── tsconfig.json             # TypeScript config
 ├── vite.config.ts            # Vite bundler config
@@ -16,40 +17,66 @@ HAPAG/
 │   ├── main.tsx              # React entry point (DO NOT EDIT)
 │   ├── index.css             # Global styles
 │   │
-│   ├── App.tsx               # 🔴 MONOLITHIC - TO BE REFACTORED
-│   │   (Contains: auth flows, all dashboards, detail screens, all workflows)
-│   │   (TODO: Extract into pages/ and components/)
+│   ├── App.tsx               # ✅ LEAN STATE/ROUTING SHELL (~1,013 lines)
+│   │   (Imports: pages/, components/, hooks/, data/, types/)
 │   │
 │   ├── components/           # Reusable UI components
 │   │   ├── index.ts          # Barrel export (clean imports)
-│   │   ├── BottomNavBar.tsx   # Role-based bottom navigation
-│   │   └── DonationCard.tsx   # Donation list item card
+│   │   ├── BottomNavBar.tsx   # Role-based bottom navigation (mobile)
+│   │   ├── SidebarNav.tsx     # Desktop sidebar navigation
+│   │   ├── DonationCard.tsx   # Donation list item card
+│   │   ├── StatusBadge.tsx    # Status indicator badge
+│   │   └── MapView.tsx        # MapLibre map component
 │   │
-│   ├── pages/                # Screen/page components (extracted by role)
+│   ├── pages/                # Screen/page components (FULLY EXTRACTED - 22 screens)
 │   │   ├── index.ts          # Barrel export
+│   │   ├── auth/
+│   │   │   └── AuthFlowScreens.tsx
 │   │   ├── donor/
-│   │   │   └── DonorDashboard.tsx       # Donor home dashboard
+│   │   │   ├── DonorDashboard.tsx
+│   │   │   ├── PostDonationScreen.tsx
+│   │   │   ├── MyDonationsScreen.tsx
+│   │   │   ├── SmartMatchScreen.tsx
+│   │   │   └── PickupSchedulingScreen.tsx
 │   │   ├── organization/
-│   │   │   └── OrganizationDashboard.tsx # Partner org home
+│   │   │   ├── OrganizationDashboard.tsx
+│   │   │   ├── DiscoverDonationsScreen.tsx
+│   │   │   ├── OrgOffersAndScheduleScreen.tsx
+│   │   │   ├── OrganizationNeedsScreen.tsx
+│   │   │   └── RecipientOrgDetailScreen.tsx
 │   │   ├── volunteer/
-│   │   │   └── VolunteerDashboard.tsx   # Volunteer home
-│   │   └── admin/
-│   │       └── AdminDashboard.tsx       # Admin home
+│   │   │   ├── VolunteerDashboard.tsx
+│   │   │   ├── VolunteerAssignmentsScreen.tsx
+│   │   │   └── VolunteerHistoryScreen.tsx
+│   │   ├── admin/
+│   │   │   ├── AdminDashboard.tsx
+│   │   │   ├── AdminUsersVerificationScreen.tsx
+│   │   │   ├── AdminDonationsIssuesScreen.tsx
+│   │   │   └── AdminSystemSettingsScreen.tsx
+│   │   └── shared/
+│   │       ├── DonationDetailScreen.tsx
+│   │       ├── ImpactDashboardScreen.tsx
+│   │       ├── NotificationsScreen.tsx
+│   │       ├── ProfileScreen.tsx
+│   │       ├── HelpFaqScreen.tsx
+│   │       └── SettingsScreen.tsx
 │   │
 │   ├── types/                # TypeScript interfaces & types
-│   │   └── index.ts          # Donation, User, Notification, Issue types
+│   │   └── index.ts          # Complete domain types (User, Donation, Notification, Issue, Role, SubScreen, AuthScreen, RegistrationFormData)
 │   │
 │   ├── utils/                # Business logic & utilities
-│   │   └── smartmatch.ts     # SmartMatch algorithm
+│   │   ├── smartmatch.ts     # SmartMatch algorithm
+│   │   └── foodSafety.ts     # Food safety validation
 │   │
 │   ├── data/                 # Constants & fixtures
-│   │   └── constants.ts      # Food categories, storage types, allergens, presets
+│   │   ├── constants.ts      # Food categories, storage types, allergens, presets, road distance matrix
+│   │   └── fixtures.ts       # Sample users, donations, notifications, issues
 │   │
-│   ├── hooks/                # Custom React hooks (placeholder)
-│   │   └── [empty - ready for extraction]
+│   ├── hooks/                # Custom React hooks
+│   │   └── usePersistentState.ts  # localStorage persistence
 │   │
-│   └── styles/               # Additional stylesheets (placeholder)
-│       └── [empty - using Tailwind CSS]
+│   └── styles/               # Additional stylesheets (using Tailwind)
+│       └── [empty]
 │
 ├── public/                   # Static assets (optional)
 ├── dist/                     # Production build output (generated)
@@ -60,58 +87,58 @@ HAPAG/
 
 ## Component Hierarchy
 
-### Pages (Extracted)
-Each role has a dedicated dashboard page:
+### Pages (FULLY EXTRACTED - 22 screens)
+Each role has a dedicated folder with all its screens:
 
 ```
 pages/
+├── auth/
+│   └── AuthFlowScreens.tsx           # Splash, Welcome, Login, Register, OTP, Verify Email
+│
 ├── donor/
-│   ├── DonorDashboard.tsx
-│   ├── PostDonationScreen.tsx      (TO BE EXTRACTED)
-│   ├── MyDonationsScreen.tsx       (TO BE EXTRACTED)
-│   └── SmartMatchScreen.tsx        (TO BE EXTRACTED)
+│   ├── DonorDashboard.tsx            # Home dashboard with metrics & activity
+│   ├── PostDonationScreen.tsx        # Create new food donation
+│   ├── MyDonationsScreen.tsx         # List & manage own donations
+│   ├── SmartMatchScreen.tsx          # SmartMatch algorithm UI
+│   └── PickupSchedulingScreen.tsx    # Schedule volunteer pickup
 │
 ├── organization/
-│   ├── OrganizationDashboard.tsx
-│   ├── DiscoverDonationsScreen.tsx (TO BE EXTRACTED)
-│   ├── OrgOffersAndScheduleScreen.tsx (TO BE EXTRACTED)
-│   └── OrganizationNeedsScreen.tsx (TO BE EXTRACTED)
+│   ├── OrganizationDashboard.tsx     # Home dashboard with needs & metrics
+│   ├── DiscoverDonationsScreen.tsx   # Browse available donations
+│   ├── OrgOffersAndScheduleScreen.tsx # Manage offers & schedule pickups
+│   ├── OrganizationNeedsScreen.tsx   # Edit food needs & capacity
+│   └── RecipientOrgDetailScreen.tsx  # View org details for SmartMatch
 │
 ├── volunteer/
-│   ├── VolunteerDashboard.tsx
-│   ├── VolunteerAssignmentsScreen.tsx (TO BE EXTRACTED)
-│   └── VolunteerHistoryScreen.tsx  (TO BE EXTRACTED)
+│   ├── VolunteerDashboard.tsx        # Home dashboard with availability
+│   ├── VolunteerAssignmentsScreen.tsx # Active delivery assignments
+│   └── VolunteerHistoryScreen.tsx    # Completed deliveries history
 │
 ├── admin/
-│   ├── AdminDashboard.tsx
-│   ├── AdminUsersVerificationScreen.tsx (TO BE EXTRACTED)
-│   ├── AdminDonationsIssuesScreen.tsx (TO BE EXTRACTED)
-│   └── AdminSystemSettingsScreen.tsx (TO BE EXTRACTED)
+│   ├── AdminDashboard.tsx            # Platform overview & metrics
+│   ├── AdminUsersVerificationScreen.tsx # Verify/reject user accounts
+│   ├── AdminDonationsIssuesScreen.tsx  # Monitor donations & food safety issues
+│   └── AdminSystemSettingsScreen.tsx   # Configure SmartMatch radius, etc.
 │
-├── shared/                   (TO BE CREATED)
-│   ├── DonationDetailScreen.tsx
-│   ├── AuthFlowScreens.tsx
-│   ├── NotificationsScreen.tsx
-│   ├── ProfileScreen.tsx
-│   ├── ImpactDashboardScreen.tsx
-│   ├── PickupSchedulingScreen.tsx
-│   ├── RecipientOrgDetailScreen.tsx
-│   ├── HelpFaqScreen.tsx
-│   └── SettingsScreen.tsx
+├── shared/
+│   ├── DonationDetailScreen.tsx      # Full donation view (all roles)
+│   ├── ImpactDashboardScreen.tsx     # Community impact metrics
+│   ├── NotificationsScreen.tsx       # Role-filtered notifications
+│   ├── ProfileScreen.tsx             # User profile & settings
+│   ├── HelpFaqScreen.tsx             # FAQ & help
+│   └── SettingsScreen.tsx            # App settings & reset demo
 │
-└── index.ts                  # Barrel export for all pages
+└── index.ts                          # Barrel export for all pages
 ```
 
-### Components (Reusable)
+### Components (Reusable - 5 components)
 ```
 components/
-├── BottomNavBar.tsx          # Role-aware bottom navigation (EXTRACTED)
-├── DonationCard.tsx          # Donation list item (EXTRACTED)
-├── MetricsCard.tsx           (TO BE EXTRACTED)
-├── HeroCard.tsx              (TO BE EXTRACTED)
-├── BannerCard.tsx            (TO BE EXTRACTED)
-├── FormInput.tsx             (TO BE EXTRACTED)
-├── Chips/Tags.tsx            (TO BE EXTRACTED)
+├── BottomNavBar.tsx          # Role-aware bottom navigation (mobile, md:hidden)
+├── SidebarNav.tsx            # Desktop sidebar navigation (md:flex)
+├── DonationCard.tsx          # Donation list item card
+├── StatusBadge.tsx           # Status indicator with color coding
+├── MapView.tsx               # MapLibre map with donations/orgs/volunteers
 └── index.ts                  # Barrel export
 ```
 
@@ -123,10 +150,13 @@ components/
 ```typescript
 // From barrel exports
 import { DonorDashboard, OrganizationDashboard } from '@/pages';
-import { BottomNavBar, DonationCard } from '@/components';
-import { User, Donation, Notification } from '@/types';
+import { BottomNavBar, SidebarNav, DonationCard } from '@/components';
+import { User, Donation, Notification, Issue, Role, SubScreen } from '@/types';
 import { calculateSmartMatches } from '@/utils/smartmatch';
-import { FOOD_CATEGORIES, STORAGE_TYPES } from '@/data/constants';
+import { validateDonationSafety } from '@/utils/foodSafety';
+import { usePersistentState, resetHapagDemoData } from '@/hooks/usePersistentState';
+import { FOOD_CATEGORIES, STORAGE_TYPES, ROAD_DISTANCE_MATRIX } from '@/data/constants';
+import { INITIAL_USERS, INITIAL_DONATIONS, INITIAL_NOTIFICATIONS, INITIAL_ISSUES } from '@/data/fixtures';
 ```
 
 ### ❌ Avoid Deep Imports
@@ -138,45 +168,23 @@ import { BottomNavBar } from '@/components/BottomNavBar';
 
 ---
 
-## Extraction Priority (Phase 2)
-
-### High Priority (Most Reused)
-1. `DonationDetailScreen` → `pages/shared/`
-2. `PickupSchedulingScreen` → `pages/shared/`
-3. `RecipientOrgDetailScreen` → `pages/shared/`
-4. Shared components: `MetricsCard`, `HeroCard`, `BannerCard`
-
-### Medium Priority (Role-Specific)
-5. `PostDonationScreen` → `pages/donor/`
-6. `MyDonationsScreen` → `pages/donor/`
-7. `SmartMatchScreen` → `pages/donor/`
-8. All `Organization*` screens
-9. All `Volunteer*` screens
-10. All `Admin*` screens
-
-### Low Priority (One-Off)
-11. `AuthFlowScreens` → `pages/shared/`
-12. `NotificationsScreen` → `pages/shared/`
-13. `ProfileScreen` → `pages/shared/`
-14. `ImpactDashboardScreen` → `pages/shared/`
-15. `HelpFaqScreen` → `pages/shared/`
-16. `SettingsScreen` → `pages/shared/`
-
----
-
 ## Data Flow
 
-### Sample Data (TO BE MOVED)
+### Sample Data (MOVED TO FIXTURES)
 ```
-App.tsx (currently contains):
-├── INITIAL_USERS → data/fixtures.ts
-├── INITIAL_DONATIONS → data/fixtures.ts
-├── INITIAL_NOTIFICATIONS → data/fixtures.ts
-├── INITIAL_ISSUES → data/fixtures.ts
-└── FOOD_IMAGE_PRESETS → data/constants.ts (already done)
-```
+src/data/fixtures.ts (imported by App.tsx):
+├── INITIAL_USERS (8 users across 4 roles)
+├── INITIAL_DONATIONS (3 donations in various states)
+├── INITIAL_NOTIFICATIONS (5 role-targeted notifications)
+└── INITIAL_ISSUES (2 food safety issues)
 
-**Next step**: Create `src/data/fixtures.ts` and import in `App.tsx`.
+src/data/constants.ts:
+├── FOOD_CATEGORIES
+├── STORAGE_TYPES
+├── ALLERGEN_OPTIONS
+├── FOOD_IMAGE_PRESETS
+└── ROAD_DISTANCE_MATRIX (Metro Manila)
+```
 
 ---
 
@@ -185,20 +193,25 @@ App.tsx (currently contains):
 Each folder has an `index.ts` for clean re-exports:
 
 ```typescript
-// src/pages/index.ts
+// src/pages/index.ts - exports all 22 screens + AuthFlowScreens types
+export { AuthFlowScreens } from './auth/AuthFlowScreens';
+export type { RegistrationFormData } from './auth/AuthFlowScreens';
 export { DonorDashboard } from './donor/DonorDashboard';
-export { OrganizationDashboard } from './organization/OrganizationDashboard';
-export { VolunteerDashboard } from './volunteer/VolunteerDashboard';
-export { AdminDashboardScreen } from './admin/AdminDashboard';
+// ... all other screens
 
 // src/components/index.ts
 export { BottomNavBar } from './BottomNavBar';
+export { SidebarNav } from './SidebarNav';
 export { DonationCard } from './DonationCard';
+export { StatusBadge } from './StatusBadge';
+export { MapView, getCityCoords, CITY_COORDS } from './MapView';
+export type { MapItem } from './MapView';
 
-// src/data/index.ts (COMING SOON)
+// src/data/index.ts
 export {
   FOOD_CATEGORIES,
   STORAGE_TYPES,
+  ALLERGEN_OPTIONS,
   FOOD_IMAGE_PRESETS,
   ROAD_DISTANCE_MATRIX,
 } from './constants';
@@ -212,9 +225,9 @@ export {
 
 ---
 
-## TypeScript Path Aliases (Optional)
+## TypeScript Path Aliases (Configured)
 
-Add to `tsconfig.json` for even cleaner imports:
+In `tsconfig.json`:
 
 ```json
 {
@@ -226,7 +239,8 @@ Add to `tsconfig.json` for even cleaner imports:
       "@/components": ["src/components"],
       "@/types": ["src/types"],
       "@/utils": ["src/utils"],
-      "@/data": ["src/data"]
+      "@/data": ["src/data"],
+      "@/hooks": ["src/hooks"]
     }
   }
 }
@@ -236,6 +250,7 @@ Then use:
 ```typescript
 import { DonorDashboard } from '@/pages';
 import { FOOD_CATEGORIES } from '@/data';
+import { usePersistentState } from '@/hooks';
 ```
 
 ---
@@ -247,15 +262,20 @@ import { FOOD_CATEGORIES } from '@/data';
 - [x] Create `components/` folder for reusables
 - [x] Create `types/index.ts` with all TypeScript interfaces
 - [x] Create `utils/smartmatch.ts` with algorithm
+- [x] Create `utils/foodSafety.ts` with validation
 - [x] Create `data/constants.ts` with food/storage constants
-- [ ] Create `data/fixtures.ts` with sample data
-- [ ] Create barrel exports (`index.ts`) in each folder
-- [ ] Extract all dashboard screens from `App.tsx`
-- [ ] Extract all shared screens into `pages/shared/`
-- [ ] Extract reusable components (MetricsCard, HeroCard, etc.)
-- [ ] Update `App.tsx` to import from modular structure
-- [ ] Add TypeScript path aliases to `tsconfig.json`
-- [ ] Update README.md with import examples
+- [x] Create `data/fixtures.ts` with sample data
+- [x] Create `hooks/usePersistentState.ts` with localStorage persistence
+- [x] Create barrel exports (`index.ts`) in each folder
+- [x] Extract all dashboard screens from `App.tsx`
+- [x] Extract all shared screens into `pages/shared/`
+- [x] Extract reusable components (BottomNavBar, SidebarNav, DonationCard, StatusBadge, MapView)
+- [x] Update `App.tsx` to import from modular structure
+- [x] Add TypeScript path aliases to `tsconfig.json`
+- [ ] Enable TypeScript strict mode (`"strict": true`)
+- [ ] Add Vitest unit tests
+- [ ] Add ESLint configuration
+- [ ] Add npm test/lint/typecheck scripts
 
 ---
 
@@ -263,29 +283,40 @@ import { FOOD_CATEGORIES } from '@/data';
 
 | File | Lines | Status |
 |------|-------|--------|
-| App.tsx | 4,402 | 🔴 Monolithic (TO BE SPLIT) |
+| App.tsx | 1,013 | ✅ Lean state/routing shell |
 | DonorDashboard.tsx | 125 | ✅ Extracted |
 | OrganizationDashboard.tsx | 150 | ✅ Extracted |
 | VolunteerDashboard.tsx | 140 | ✅ Extracted |
 | AdminDashboard.tsx | 155 | ✅ Extracted |
 | DonationCard.tsx | 50 | ✅ Extracted |
 | BottomNavBar.tsx | 85 | ✅ Extracted |
+| SidebarNav.tsx | ~100 | ✅ Extracted |
+| StatusBadge.tsx | ~40 | ✅ Extracted |
+| MapView.tsx | ~120 | ✅ Extracted |
+| usePersistentState.ts | ~80 | ✅ Extracted |
+| smartmatch.ts | ~150 | ✅ Extracted |
+| foodSafety.ts | ~100 | ✅ Extracted |
+| fixtures.ts | ~200 | ✅ Extracted |
+| constants.ts | ~150 | ✅ Extracted |
+| types/index.ts | ~120 | ✅ Complete |
 
-**Goal for Phase 2**: Reduce `App.tsx` to <500 lines (state management only).
+**Achieved**: Reduced `App.tsx` from 4,402 to 1,013 lines (77% reduction)
 
 ---
 
 ## Notes
 
-- **Monolithic App.tsx**: Contains authentication, all dashboards, detail screens, and workflows. Needs systematic extraction.
-- **Index Files**: Each folder uses `index.ts` as barrel export for clean re-exports.
-- **Tailwind CSS**: All styling uses Tailwind; no separate CSS files needed.
-- **Type Safety**: All components have TypeScript interfaces defined in `types/index.ts`.
-- **Constants**: Food data (categories, storage, allergens, presets) centralized in `data/constants.ts`.
-- **Sample Data**: To move from `App.tsx` to `data/fixtures.ts` in Phase 2.
+- **App.tsx**: Now a lean state/routing shell (~1,013 lines) importing all screens from `src/pages/`, components from `src/components/`, hooks from `src/hooks/`, data from `src/data/`
+- **Index Files**: Each folder uses `index.ts` as barrel export for clean re-exports
+- **Tailwind CSS v4**: All styling uses Tailwind; no separate CSS files needed
+- **Type Safety**: All components have TypeScript interfaces defined in `types/index.ts`
+- **Constants**: Food data (categories, storage, allergens, presets, road matrix) centralized in `data/constants.ts`
+- **Sample Data**: All moved from `App.tsx` to `data/fixtures.ts`
+- **Persistence**: `usePersistentState` hook provides localStorage persistence for all state
+- **Responsive**: Desktop (`md:`) uses `SidebarNav` + `max-w-6xl` grids; mobile uses `BottomNavBar`
 
 ---
 
 **Last Updated**: 2026-11-29  
-**Version**: 0.1.0 (Pre-modular)  
-**Next Phase**: Complete page component extraction & data fixtures
+**Version**: 0.1.0 (Modularized)  
+**Next Phase**: Enable TypeScript strict mode, add Vitest tests, add ESLint

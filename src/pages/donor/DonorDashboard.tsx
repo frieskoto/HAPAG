@@ -1,124 +1,131 @@
 import React from 'react';
-import { ShieldCheck, Sparkles, ChevronRight, Plus } from 'lucide-react';
-import { DonationCard } from '../../components/DonationCard';
+import { ShieldCheck, ChevronRight, Plus, MapPin } from 'lucide-react';
+import { MapView, getCityCoords } from '../../components';
 
 interface DonorDashboardProps {
   user: any;
   donations: any[];
+  organizations: any[];
   onPostDonation: () => void;
-  onViewDonation: (id: string) => void;
-  onOpenSmartMatch: (id: string) => void;
   onOpenImpact: () => void;
 }
 
 export function DonorDashboard({
   user,
   donations,
+  organizations,
   onPostDonation,
-  onViewDonation,
-  onOpenSmartMatch,
   onOpenImpact,
 }: DonorDashboardProps) {
   const activeCount = donations.filter((d) => !['Distributed', 'Cancelled'].includes(d.status)).length;
   const completedCount = donations.filter((d) => d.status === 'Distributed').length;
   const pendingReqCount = donations.filter((d) => ['Available', 'Offered'].includes(d.status)).length;
 
+  const metrics = [
+    { label: 'Total posted', value: donations.length, hint: 'Listings created' },
+    { label: 'Active', value: activeCount, hint: 'Matching or in transit' },
+    { label: 'Completed', value: completedCount, hint: 'Confirmed distributed' },
+    { label: 'Awaiting claim', value: pendingReqCount, hint: 'Actionable now' },
+  ];
+
   return (
-    <div className="space-y-4">
-      {/* Hero Greeting Card */}
-      <div className="p-4 rounded-3xl bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] text-white shadow-lg relative overflow-hidden">
-        <div className="flex items-center justify-between mb-2">
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 text-[#D8F3DC] text-[10px] font-bold">
-            <ShieldCheck className="w-3 h-3 text-[#F48C06]" />
-            {user.verificationStatus} Donor • {user.city}
-          </span>
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="space-y-5">
+        <section className="rounded-2xl bg-[#1E3A5F] p-5 text-[#F8FAFC] xl:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-[#DBEAFE]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#E59F1C]" />
+              {user.verificationStatus} shop, {user.city}
+            </span>
+            <button
+              onClick={onOpenImpact}
+              className="inline-flex cursor-pointer items-center gap-1 text-[11.5px] font-medium text-[#DBEAFE] transition hover:text-white"
+            >
+              Impact report <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <h1 className="mt-4 text-[26px] font-semibold leading-[1.15] tracking-tight text-white xl:text-[30px]">
+            {user.businessName}
+          </h1>
+          <p className="mt-2 max-w-[38ch] text-[12.5px] leading-relaxed text-[#A9C6E4]">
+            “Walang Sobrang Pagkain Kung May Nangangailangan.”
+          </p>
+
           <button
-            onClick={onOpenImpact}
-            className="text-[11px] font-bold text-[#F48C06] hover:underline flex items-center gap-0.5 cursor-pointer"
+            onClick={onPostDonation}
+            className="btn-primary mt-5 w-full py-2.5 text-[13px]"
           >
-            Impact Report <ChevronRight className="w-3.5 h-3.5" />
+            <Plus className="h-4 w-4 stroke-[2.4px]" />
+            Post surplus food
           </button>
-        </div>
-        <h1 className="text-lg font-extrabold leading-snug">{user.businessName}</h1>
-        <p className="text-[11px] text-[#D8F3DC]/90 mb-4 italic">
-          "Walang Sobrang Pagkain Kung May Nangangailangan."
-        </p>
+        </section>
 
-        <button
-          onClick={onPostDonation}
-          className="w-full py-3 rounded-2xl bg-[#E85D04] hover:bg-[#F48C06] text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
-        >
-          <Plus className="w-4 h-4 stroke-[2.5px]" />
-          Post Surplus Food Donation
-        </button>
-      </div>
-
-      {/* 4 Key Metrics Grid */}
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="p-3.5 rounded-2xl bg-white border border-[#F3ECE1] shadow-sm">
-          <p className="text-[11px] text-stone-500 font-semibold">Total Posted</p>
-          <p className="text-xl font-extrabold text-[#1B4332] mt-0.5">{donations.length}</p>
-          <span className="text-[10px] text-[#2D6A4F] font-semibold">Listings created</span>
-        </div>
-        <div className="p-3.5 rounded-2xl bg-white border border-[#F3ECE1] shadow-sm">
-          <p className="text-[11px] text-stone-500 font-semibold">Active Donations</p>
-          <p className="text-xl font-extrabold text-[#E85D04] mt-0.5">{activeCount}</p>
-          <span className="text-[10px] text-stone-500">In matching / transit</span>
-        </div>
-        <div className="p-3.5 rounded-2xl bg-white border border-[#F3ECE1] shadow-sm">
-          <p className="text-[11px] text-stone-500 font-semibold">Completed</p>
-          <p className="text-xl font-extrabold text-[#2D6A4F] mt-0.5">{completedCount}</p>
-          <span className="text-[10px] text-stone-500">Confirmed distributed</span>
-        </div>
-        <div className="p-3.5 rounded-2xl bg-white border border-[#F3ECE1] shadow-sm">
-          <p className="text-[11px] text-stone-500 font-semibold">Needs Match / Pickup</p>
-          <p className="text-xl font-extrabold text-[#1B4332] mt-0.5">{pendingReqCount}</p>
-          <span className="text-[10px] text-[#E85D04] font-semibold">Actionable now</span>
-        </div>
-      </div>
-
-      {/* SmartMatch Spotlight Banner */}
-      <div className="p-3.5 rounded-2xl bg-[#D8F3DC]/65 border border-[#B7E4C7] flex items-center justify-between gap-3">
-        <div className="flex items-start gap-2.5">
-          <div className="p-2 rounded-xl bg-[#1B4332] text-[#F48C06] shrink-0 mt-0.5">
-            <Sparkles className="w-4 h-4" />
+        <section className="surface overflow-hidden">
+          <div className="grid grid-cols-2">
+            {metrics.map((m, i) => (
+              <div
+                key={m.label}
+                className={`p-4 ${i % 2 === 0 ? 'border-r border-[#E2E8F0]' : ''} ${
+                  i < 2 ? 'border-b border-[#E2E8F0]' : ''
+                }`}
+              >
+                <p className="text-[11.5px] font-medium text-[#64748B]">{m.label}</p>
+                <p className="num mt-1 text-[24px] font-semibold leading-none text-[#1E3A5F]">
+                  {m.value}
+                </p>
+                <p className="mt-1.5 text-[11px] text-[#94A3B8]">{m.hint}</p>
+              </div>
+            ))}
           </div>
-          <div>
-            <h3 className="text-xs font-extrabold text-[#1B4332]">SmartMatch Ready for Assorted Bread</h3>
-            <p className="text-[11px] text-stone-700 leading-snug mt-0.5">
-              3 verified organizations evaluated. <span className="font-bold">Pasay Community Kitchen (94%)</span> is top match!
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={() => onOpenSmartMatch('don-101')}
-          className="px-3 py-2 rounded-xl bg-[#1B4332] text-white text-[11px] font-bold shrink-0 hover:bg-[#2D6A4F] transition cursor-pointer"
-        >
-          View
-        </button>
+        </section>
       </div>
 
-      {/* Recent Donation Activities */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-sm font-extrabold text-[#1B4332]">Recent Donation Activities</h2>
+      <section className="surface p-3.5">
+        <div className="mb-3 flex items-start justify-between gap-3 px-0.5">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#1E3A5F]">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#DC4C3E]" />
+              Your pin and nearby organizations
+            </h2>
+            <p className="mt-0.5 pl-5 text-[11px] text-[#94A3B8]">Organizations within 10 km</p>
+          </div>
+          <span className="hidden shrink-0 rounded-full border border-[#E2E8F0] px-2.5 py-1 text-[10.5px] font-medium text-[#64748B] sm:inline-flex">
+            Tap a pin
+          </span>
         </div>
-        <div className="space-y-2.5">
-          {donations.map((don) => (
-            <DonationCard
-              key={don.id}
-              donation={don}
-              onClick={() => onViewDonation(don.id)}
-              actionLabel={don.status === 'Available' ? 'Run SmartMatch' : 'Track Status'}
-              onAction={(e) => {
-                e.stopPropagation();
-                if (don.status === 'Available') onOpenSmartMatch(don.id);
-                else onViewDonation(don.id);
-              }}
-            />
-          ))}
+
+        <div className="h-[55vh] min-h-[360px] max-h-[560px] w-full overflow-hidden rounded-xl border border-[#E2E8F0] xl:h-[72vh] xl:min-h-[520px] xl:max-h-[760px]">
+          <MapView
+            center={user.lat && user.lng ? [user.lng, user.lat] : getCityCoords(user.city)}
+            zoom={12}
+            initialPopup={false}
+            items={[
+              {
+                id: user.id,
+                lng: user.lng ?? getCityCoords(user.city)[0],
+                lat: user.lat ?? getCityCoords(user.city)[1],
+                name: user.businessName || user.name,
+                subtitle: `${user.city} • ${user.barangay}`,
+                type: 'donation' as const,
+              },
+              ...organizations
+                .filter((o) => o.verified && !o.suspended)
+                .map((o) => ({
+                  id: o.id,
+                  lng: o.lng ?? getCityCoords(o.city)[0],
+                  lat: o.lat ?? getCityCoords(o.city)[1],
+                  name: o.orgName,
+                  subtitle: `${o.city} • Serves ${o.peopleServed} • ${o.storageFacilities.join(', ')}`,
+                  type: 'organization' as const,
+                  urgency: o.urgency,
+                })),
+            ]}
+            radiusKm={10}
+            radiusCenter={user.lat && user.lng ? [user.lng, user.lat] : getCityCoords(user.city)}
+          />
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -1,26 +1,43 @@
 import { ROAD_DISTANCE_MATRIX } from '../data/fixtures';
+import type { Donation, SmartMatchResult, User } from '../types';
 
-export function calculateSmartMatches(donation: any, organizations: any[], maxRadiusKm = 10) {
+export function calculateSmartMatches(
+  donation: Donation | null | undefined,
+  organizations: User[],
+  maxRadiusKm = 10
+): SmartMatchResult[] {
   if (!donation) return [];
 
-  const verifiedOrgs = organizations.filter((u) => u.role === 'organization' && u.verified && !u.suspended);
+  const verifiedOrgs = organizations.filter(
+    (u) => u.role === 'organization' && u.verified && !u.suspended
+  );
 
-  const scored = verifiedOrgs.map((org) => {
+  const scored: SmartMatchResult[] = verifiedOrgs.map((org) => {
     const key = `${donation.donorCity}->${org.city}`;
-    const route = (ROAD_DISTANCE_MATRIX as Record<string, any>)[key] || { km: 4.5, mins: 18 };
+    const route = (ROAD_DISTANCE_MATRIX as Record<string, { km: number; mins: number }>)[key] || {
+      km: 4.5,
+      mins: 18,
+    };
     const distanceKm = route.km;
     const travelMins = route.mins;
 
     // Hard Eligibility Filters
-    const categoryMatch = org.acceptedCategories.includes(donation.category);
-    const remainingCapacity = Math.max(0, org.maxCapacity - org.currentLoad);
+    const acceptedCategories = org.acceptedCategories ?? [];
+    const storageFacilities = org.storageFacilities ?? [];
+    const maxCapacity = org.maxCapacity ?? 0;
+    const currentLoad = org.currentLoad ?? 0;
+    const urgency = org.urgency ?? 'Low';
+    const peopleServed = org.peopleServed ?? 0;
+
+    const categoryMatch = acceptedCategories.includes(donation.category);
+    const remainingCapacity = Math.max(0, maxCapacity - currentLoad);
     const capacitySufficient = remainingCapacity >= donation.quantity;
-    const storageCompatible = org.storageFacilities.includes(donation.storageReq);
+    const storageCompatible = storageFacilities.includes(donation.storageReq);
     const withinRadius = distanceKm <= maxRadiusKm;
 
     // Transparent Rule-Based Scoring (Total = 100 pts)
-    const urgencyScore = org.urgency === 'Urgent' ? 30 : org.urgency === 'Moderate' ? 20 : 8;
-    const peopleScore = org.peopleServed >= 250 ? 25 : org.peopleServed >= 120 ? 23 : org.peopleServed >= 50 ? 15 : 7;
+    const urgencyScore = urgency === 'Urgent' ? 30 : urgency === 'Moderate' ? 20 : 8;
+    const peopleScore = peopleServed >= 250 ? 25 : peopleServed >= 120 ? 23 : peopleServed >= 50 ? 15 : 7;
     const distanceScore = distanceKm <= 1.5 ? 20 : distanceKm <= 3.5 ? 17 : distanceKm <= 6.0 ? 13 : 8;
     const compatibilityScore = (categoryMatch ? 8 : 0) + (storageCompatible ? 7 : 0);
     const readinessScore = (capacitySufficient ? 6 : 1) + (org.hasTransport ? 4 : 2);
@@ -30,9 +47,9 @@ export function calculateSmartMatches(donation: any, organizations: any[], maxRa
       totalScore = Math.min(totalScore, 45);
     }
 
-    const reasons = [];
-    if (org.urgency === 'Urgent') reasons.push('High urgency food need');
-    if (org.peopleServed >= 100) reasons.push(`Serves ${org.peopleServed} beneficiaries`);
+    const reasons: string[] = [];
+    if (urgency === 'Urgent') reasons.push('High urgency food need');
+    if (peopleServed >= 100) reasons.push(`Serves ${peopleServed} beneficiaries`);
     if (storageCompatible && categoryMatch) reasons.push(`${donation.storageReq} storage & category fit`);
     if (distanceKm <= 2.0) reasons.push(`Very close (${distanceKm} km)`);
     else reasons.push(`${distanceKm} km (${travelMins} mins travel)`);
@@ -55,6 +72,111 @@ export function calculateSmartMatches(donation: any, organizations: any[], maxRa
         compatibility: { score: compatibilityScore, max: 15, label: 'Category & Storage Fit' },
         readiness: { score: readinessScore, max: 10, label: 'Capacity & Collection Readiness' },
       },
+      recommendationReason: reasons.join(' • '),
+    };
+  });
+
+  return scored.sort((a, b) => {
+    if (a.withinRadius !== b.withinRadius) return a.withinRadius ? -1 : 1;
+    return b.totalScore - a.totalScore;
+  });
+}
+
+export interface DonationMatchBreakdownItem {
+  score: number;
+  max: number;
+  label: string;
+}
+
+export interface DonationMatchResult {
+  donation: Donation;
+  distanceKm: number;
+  travelMins: number;
+  remainingCapacity: number;
+  categoryMatch: boolean;
+  storageCompatible: boolean;
+  capacitySufficient: boolean;
+  withinRadius: boolean;
+  totalScore: number;
+  breakdown: DonationMatchBreakdownItem[];
+  recommendationReason: string;
+}
+
+/**
+ * Organization-side SmartMatch: ranks the Shop offers on the board against the
+ * signed-in organization's storage, capacity, transport and distance.
+ * The organization — not the Shop — decides which offer to claim.
+ */
+export function calculateDonationMatches(
+  org: User | null | undefined,
+  donations: Donation[],
+  maxRadiusKm = 10
+): DonationMatchResult[] {
+  if (!org) return [];
+
+  const acceptedCategories = org.acceptedCategories ?? [];
+  const storageFacilities = org.storageFacilities ?? [];
+  const remainingCapacity = Math.max(0, (org.maxCapacity ?? 0) - (org.currentLoad ?? 0));
+
+  const scored: DonationMatchResult[] = donations.map((donation) => {
+    const key = `${donation.donorCity}->${org.city}`;
+    const route = (ROAD_DISTANCE_MATRIX as Record<string, { km: number; mins: number }>)[key] || {
+      km: 4.5,
+      mins: 18,
+    };
+    const distanceKm = route.km;
+    const travelMins = route.mins;
+
+    // Hard eligibility filters
+    const categoryMatch = acceptedCategories.includes(donation.category);
+    const storageCompatible = storageFacilities.includes(donation.storageReq);
+    const capacitySufficient = remainingCapacity >= donation.quantity;
+    const withinRadius = distanceKm <= maxRadiusKm;
+
+    // Transparent rule-based scoring (Total = 100 pts)
+    const categoryScore = categoryMatch ? 25 : 0;
+    const storageScore = storageCompatible ? 20 : 0;
+    const capacityScore = capacitySufficient ? 20 : 5;
+    const distanceScore = distanceKm <= 1.5 ? 20 : distanceKm <= 3.5 ? 17 : distanceKm <= 6.0 ? 13 : 8;
+    const deadlineToday = /today/i.test(donation.collectionDeadline || '');
+    const readinessScore = (org.hasTransport ? 9 : 4) + (deadlineToday ? 6 : 3);
+
+    let totalScore =
+      categoryScore + storageScore + capacityScore + distanceScore + readinessScore;
+    if (!categoryMatch || !storageCompatible || !capacitySufficient) {
+      totalScore = Math.min(totalScore, 45);
+    }
+
+    const reasons: string[] = [];
+    if (categoryMatch && storageCompatible) {
+      reasons.push(`${donation.category} fits your ${donation.storageReq} storage`);
+    }
+    if (capacitySufficient) {
+      reasons.push(`Fits your ${remainingCapacity}-unit free capacity`);
+    } else {
+      reasons.push(`Exceeds your free capacity (${remainingCapacity} units)`);
+    }
+    if (distanceKm <= 2.0) reasons.push(`Very close (${distanceKm} km)`);
+    else reasons.push(`${distanceKm} km (${travelMins} mins travel)`);
+    if (deadlineToday) reasons.push('Deadline is today');
+
+    return {
+      donation,
+      distanceKm,
+      travelMins,
+      remainingCapacity,
+      categoryMatch,
+      storageCompatible,
+      capacitySufficient,
+      withinRadius,
+      totalScore: Math.min(99, totalScore),
+      breakdown: [
+        { score: categoryScore, max: 25, label: 'Category Match' },
+        { score: storageScore, max: 20, label: 'Storage Compatibility' },
+        { score: capacityScore, max: 20, label: 'Capacity Fit' },
+        { score: distanceScore, max: 20, label: 'Distance & Travel Time' },
+        { score: readinessScore, max: 15, label: 'Pickup Readiness & Deadline' },
+      ],
       recommendationReason: reasons.join(' • '),
     };
   });

@@ -3,13 +3,13 @@
 > **Walang Sobrang Pagkain Kung May Nangangailangan.**
 > *"No Food is Wasted When There is Someone in Need."*
 
-HAPAG is a mobile-first web application that connects food donors (bakeries, restaurants, grocers) with verified community organizations, NGOs, and churches across the Philippines using intelligent SmartMatch routing and food safety compliance.
+HAPAG is a mobile-first web application that connects Shops (bakeries, restaurants, grocers) with verified community organizations, NGOs, and churches across the Philippines. Every posted offer is broadcast to all verified organizations in range, and SmartMatch ranks those offers for each organization so it can claim what it can store, collect and distribute.
 
 ## 🎯 Key Features
 
 ### **SmartMatch Algorithm**
-Intelligently pairs surplus food donations with recipient organizations based on:
-- **Urgency of need** (organizations flagged as Urgent get priority)
+Ranks each Shop offer on the board for the signed-in organization based on:
+- **Category & storage fit** (the organization's accepted categories and Ambient/Chilled/Frozen capacity)
 - **Community impact** (organizations serving more people score higher)
 - **Distance & delivery time** (balances proximity with deadline realism)
 - **Storage & category compatibility** (ensures food safety alignment)
@@ -19,14 +19,14 @@ Transparent scoring breakdown shown to all users.
 
 ### **Role-Based Workflows**
 
-#### 🏪 Food Donors
+#### 🏪 Shops
 - Post surplus food with photo, quantity, expiry, allergen & storage info
-- Automatic SmartMatch recommendation (3–10 km radius, expandable)
+- Every post is broadcast to all verified organizations in range — Shops never pick the recipient
 - Real-time tracking from pickup to community distribution
 - Impact dashboard showing servings reached, families helped
 
-#### 🤝 Partner Organizations
-- Browse available donations or receive SmartMatch offers
+#### 🤝 Organizations
+- SmartMatch ranks incoming Shop offers (3–10 km radius slider, admin-configurable)
 - Specify food needs, storage capacity, pickup availability
 - Accept/decline offers; schedule pickups with volunteer drivers
 - Confirm receipt and log distribution to beneficiaries
@@ -67,6 +67,9 @@ Transparent scoring breakdown shown to all users.
 
 ### Installation
 ```bash
+# Clone the repository
+git clone https://github.com/frieskoto/HAPAG.git
+cd HAPAG
 
 # Install dependencies
 npm install
@@ -97,6 +100,7 @@ HAPAG/
 │
 ├── README.md               # This file
 ├── CHANGELOG.md            # Version history & feature tracking
+├── docs/                   # UI copy & layout conventions
 │
 └── src/
     ├── App.tsx             # Main app component (4,400 lines—TODO: extract)
@@ -106,11 +110,12 @@ HAPAG/
     ├── components/         # Reusable UI components
     │   └── BottomNavBar.tsx
     │
-    ├── pages/              # Screen/page components (ready for extraction)
-    │   ├── DonorDashboard.tsx
-    │   ├── PostDonation.tsx
-    │   ├── SmartMatch.tsx
-    │   └── [other screens]
+    ├── pages/              # Screen components grouped by role
+    │   ├── donor/
+    │   ├── organization/   # incl. SmartMatchScreen.tsx (org-side ranking)
+    │   ├── volunteer/
+    │   ├── admin/
+    │   └── shared/
     │
     ├── types/              # TypeScript interfaces
     │   └── index.ts
@@ -130,18 +135,38 @@ HAPAG/
 
 ## 🎨 Design System
 
-### Colors (Tailwind-based)
-- **Primary**: `#1B4332` (dark green, trust & sustainability)
-- **Secondary**: `#E85D04` (orange, urgency & action)
-- **Accent**: `#F48C06` (bright orange, SmartMatch highlights)
-- **Background**: `#FDFBF7` (off-white, clean)
-- **Neutral**: `#F3ECE1` (light beige, borders & secondary surfaces)
+### Colors (CSS custom properties in `src/index.css`)
+
+The palette is a 60 / 20 / 10 / 10 split.
+
+**60% — dominant base (white & soft neutral)**
+- **Soft Cloud White** `#F8FAFC`: app background and quiet panels (`--paper`)
+- **Pure Card White** `#FFFFFF`: cards, inputs, bottom sheets, reading surfaces (`--card`)
+- **Light Slate Border** `#E2E8F0`: hairline borders and dividers (`--line`)
+
+**20% — secondary structure (deep sapphire & ice blue)**
+- **Deep Sapphire Slate** `#1E3A5F`: navigation structure, hero panels, mobile header, headings (`--sapphire`)
+- **Soft Ice Blue** `#DBEAFE` / `#EFF6FF`: active tab highlights, SmartMatch info panels, map routes, trust/verification badges, secondary buttons (`--ice`, `--ice-soft`)
+
+**10% — primary action accent (warm terracotta coral)**
+- **Warm Terracotta Coral** `#DC4C3E` (hover `#C43F32`): Post Donation, Accept Offer, Confirm Pickup/Delivery, urgent collection-deadline badges (`--terracotta`)
+- **Soft Blush Tint** `#FEF2F2`: accepted / deadline surfaces (`--blush`)
+
+**10% — secondary highlight accent (warm marigold honey)**
+- **Warm Marigold Honey** `#E59F1C`: SmartMatch recommendation badges, volunteer route markers, pending verification alerts (`--marigold`)
+- **Soft Cream-Gold Tint** `#FFFBEB`: pending / priority reminder surfaces (`--cream`)
+
+Text is Deep Sapphire Slate `#1E3A5F`, muted `#64748B`, faint `#94A3B8`.
 
 ### Typography
-- **Font Family**: System fonts (`-apple-system`, `BlinkMacSystemFont`, `Segoe UI`)
-- **Headings**: Extrabold (font-weight 800+)
-- **Body**: Regular/semibold at 11–12px
-- **UI Elements**: Bold at 10–11px
+- **Headings and figures**: Bricolage Grotesque (500/600/700), tight tracking, tabular numerals via `.num`
+- **Body and UI**: Instrument Sans (400/500/600), 11–14px
+- **Numbers**: metrics, references and counts always tabular so columns line up
+
+### Surfaces
+- One `.surface` card: white, 1px `#E2E8F0` border, 14px radius, no drop shadow; elevation only on hover
+- `.ticket` + `.perf` mark donation and offer cards with a status rail and a dashed perforation above the action row
+- No gradients, no emoji in chrome, no ALL-CAPS eyebrows; section labels are 11–12px sentence-case
 
 ### Mobile Viewport
 - **Target**: 420×840px (iPhone 12/13 dimensions)
@@ -150,26 +175,39 @@ HAPAG/
 
 ---
 
+## 🧭 UI Naming & Layout Conventions
+
+- **Display names**: *Shop* (donor role), *Organization* (partner org role), *Volunteer*, *Admin* — internal role ids stay `donor` / `organization`.
+- **SmartMatch**: lives in the Organization role — ranked Shop offers stack on the left, the map panel stays on the right with the radius slider inside it, and the map comes first on mobile. Shops never choose the recipient.
+- **Home**: every role's first tab is **Home** (admin's tab id stays `dashboard`) and every home screen uses the same layout — content cards in the left column, one large map card on the right (stacked below the cards on small screens).
+- **Alerts**: full-width notification rows with a per-item dismiss (×) and a **Clear all** action for the current role.
+- **Profile & Settings**: sections span the full content width.
+- **Safety notices**: post-donation certification sits below the submit button; donation-detail safety details sit below the audit log; the demo/safety notice lives inside the Help & FAQs screen.
+
+Full details: [docs/ui-copy-and-layout.md](docs/ui-copy-and-layout.md)
+
+---
+
 ## 🔄 Demo Walkthrough
 
-### For Donors
-1. **Role Switcher**: Top header "Donor" button
-2. **Home Tab**: View posted donations & SmartMatch readiness
+### For Shops
+1. **Role Switcher**: Top header "Shop" button
+2. **Home Tab**: View posted donations & nearby organizations
 3. **Post Donation**: "Post Surplus Food Donation" button
    - Select food type, fill qty/expiry, confirm food safety checklist
    - System blocks expired items
-4. **SmartMatch Tab**: View matched organizations (3–10 km radius slider)
-   - See scoring breakdown (urgency, people served, distance, storage, capacity)
-   - Send offer to top match
-5. **My Donations**: Track status (Posted → Offered → Accepted → Scheduled → Delivered → Distributed)
-6. **Impact Report**: See community impact (servings, families, monthly/yearly trends)
+   - Posting broadcasts the offer to every verified organization in range — the Shop never picks the recipient
+4. **My Donations**: Track status (Posted → Broadcast → Accepted by an organization → Scheduled → Distributed)
+5. **Impact Report**: See community impact (servings, families, monthly/yearly trends)
 
 ### For Organizations
-1. **Home Tab**: View current food need urgency, storage capacity
-2. **Discover Tab**: Browse available donations nearby
-3. **Offers Tab**: See SmartMatch offers directed to you
-   - Accept (books the donation)
-   - Decline (re-opens to next match)
+1. **Home Tab**: View current food need urgency, storage capacity and nearby available donations
+2. **SmartMatch Tab**: Ranked Shop offers on the left, large map panel on the right
+   - Drag the in-map radius slider (3 / 5 / 10 km) to widen the search
+   - See the scoring breakdown (category, storage, capacity, distance, pickup readiness)
+   - Claim / accept an offer — the first claim reserves it
+   - Claimed offers move to **Scheduled Collections & Distribution** on the same screen (confirm distribution there)
+3. **Discover Tab**: Browse every available donation nearby (opened from the Organization home button)
 4. **Schedule Pickup**: Select volunteer driver, confirm date/time
 5. **Confirm Receipt**: Log food condition, distribution confirmation
 
@@ -180,8 +218,8 @@ HAPAG/
 3. **Activities Tab**: History of past deliveries with ratings
 
 ### For Admins
-1. **Dashboard**: System-wide stats (users, donations, issues)
-2. **Users Tab**: Verify pending donor/org registrations
+1. **Home**: System-wide stats (users, donations, issues) with the platform overview map in the right-hand panel
+2. **Users Tab**: Verify pending shop/org registrations
    - Review uploaded documents
    - Approve or reject
 3. **Donations Tab**: Monitor active flows & food safety issues
@@ -194,7 +232,7 @@ HAPAG/
 
 **Demo Mode**: Pre-logged users by role. Click "Auth Flow" in header to see:
 - Welcome screen (features overview)
-- Role selection (Donor, Organization, Volunteer)
+- Role selection (Shop, Organization, Volunteer)
 - Registration form (sample validation)
 - Login screen (pre-filled demo accounts)
 - Password reset flow
@@ -230,25 +268,26 @@ interface User {
 
 ### Donation Lifecycle
 ```
-Available → Offered → Accepted → Scheduled for Pickup → Picked Up → Delivered → Distributed
+Available → Offered → Accepted → Scheduled for Pickup → Distributed
                  ↓ (decline)
               Available (re-queued)
 ```
 
-### SmartMatch Scoring (100 points)
-- Urgency of Need: **30 pts**
-- People Served & Impact: **25 pts**
+### SmartMatch Scoring (100 points, organization side)
+Each Shop offer is scored for the signed-in organization:
+- Category Match: **25 pts**
+- Storage Compatibility: **20 pts**
+- Capacity Fit: **20 pts**
 - Distance & Travel Time: **20 pts**
-- Category & Storage Fit: **15 pts**
-- Capacity & Collection Readiness: **10 pts**
+- Pickup Readiness & Deadline: **15 pts**
 
-**Hard Filters**: Items scoring below 45 if any single incompatibility (category, storage, capacity).
+**Hard Filters**: An offer's total is capped at 45 when its category, storage requirement or quantity does not fit the organization. Offers outside the selected radius stay listed but cannot be claimed.
 
 ---
 
 ## 🧪 Testing Demo Data
 
-### Sample Donors
+### Sample Shops
 - **Aling Nena Bautista** (Panaderya ni Aling Nena, Makati) — Verified
 - **Chef Ramon Mendoza** (Kusina Express, Taguig) — Verified
 - **Maria Clara Santos** (Daily Bread Bakery, Pasay) — Pending verification
@@ -349,5 +388,5 @@ Use, modify, and share freely for charitable food donation purposes.
 ---
 
 **Last Updated**: 2026-11-29  
-**Maintainer**: John Sotto  
+**Maintainer**: frieskoto  
 **Status**: Active Development 🚀
