@@ -6,7 +6,7 @@ export function HelpFaqScreen() {
     },
     {
       q: 'What food items are prohibited on HAPAG?',
-      a: 'Expired food, spoiled/unsealed items, food left outside safe temperature zones, and unverified home-cooked items without safety clearance are strictly blocked.',
+      a: 'Do not post expired, spoiled, or improperly stored food. The form checks collection and expiry times and requires your food-condition certification; it cannot inspect food. Shops and receiving organizations must check condition and handling before turnover.',
     },
     {
       q: 'How is address privacy protected?',
@@ -14,19 +14,19 @@ export function HelpFaqScreen() {
     },
   ];
   return (
-    <div className="space-y-3 max-w-2xl">
-      <h2 className="text-lg font-extrabold text-[#1E3A5F]">Help, Food Safety & FAQs</h2>
+    <div className="single-panel space-y-3 max-w-3xl">
+      <h2 className="text-lg font-semibold text-[#1E3A5F]">Help & food safety</h2>
       {faqs.map((f, idx) => (
-        <div key={idx} className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0]">
-          <h3 className="text-xs font-extrabold text-[#1E3A5F] mb-1">{f.q}</h3>
-          <p className="text-[11px] text-slate-600 leading-relaxed">{f.a}</p>
+        <div key={idx} className="surface p-3.5">
+          <h3 className="text-xs font-semibold text-[#1E3A5F] mb-1">{f.q}</h3>
+          <p className="text-xs text-slate-600 leading-relaxed">{f.a}</p>
         </div>
       ))}
-      <div className="p-3.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
-        <p className="text-[10.5px] leading-relaxed text-[#64748B]">
+      <div className="pt-4 border-t border-[#E2E8F0]">
+        <p className="text-xs leading-relaxed text-[#64748B]">
           <span className="font-semibold text-[#1E3A5F]">Demo & food safety notice.</span> Sample
           establishments and NGOs shown are fictional demonstration entities. HAPAG facilitates matching in
-          alignment with Philippine food safety guidance and does not guarantee food safety; donors and
+          alignment with Philippine food safety guidance and does not guarantee food safety; shops and
           receiving organizations must verify food condition upon turnover.
         </p>
       </div>

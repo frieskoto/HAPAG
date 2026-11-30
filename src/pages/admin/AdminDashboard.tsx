@@ -1,9 +1,11 @@
 import { AlertTriangle, Users, Package, TrendingUp, ChevronRight, MapPin } from 'lucide-react';
 import { MapView, getCityCoords } from '../../components';
+import { getVolunteerStats } from '../../utils/volunteerStats';
 
 interface AdminDashboardProps {
   users: any[];
   donations: any[];
+  tasks: any[];
   issues: any[];
   onGoToUsers: () => void;
   onGoToDonations: () => void;
@@ -13,6 +15,7 @@ interface AdminDashboardProps {
 export function AdminDashboardScreen({
   users,
   donations,
+  tasks,
   issues,
   onGoToUsers,
   onGoToDonations,
@@ -31,10 +34,10 @@ export function AdminDashboardScreen({
   ];
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <div className="space-y-4">
-        <section className="rounded-2xl bg-[#1E3A5F] p-5 text-[#F8FAFC] xl:p-6">
-          <p className="text-[11px] font-medium text-[#93B4D4]">HAPAG operations</p>
+    <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="min-w-0 space-y-4">
+        <section className="rounded-[14px] bg-[#1E3A5F] p-5 text-[#F8FAFC] xl:p-6">
+          <p className="text-xs font-medium text-[#93B4D4]">HAPAG operations</p>
           <h1 className="mt-1.5 text-[24px] font-semibold leading-tight tracking-tight text-white xl:text-[28px]">
             Admin home
           </h1>
@@ -52,9 +55,9 @@ export function AdminDashboardScreen({
                   i < 2 ? 'border-b border-[#E2E8F0]' : ''
                 }`}
               >
-                <p className="text-[11.5px] font-medium text-[#64748B]">{m.label}</p>
-                <p className="num mt-1 text-[24px] font-semibold leading-none text-[#1E3A5F]">{m.value}</p>
-                <p className="mt-1.5 text-[11px] text-[#94A3B8]">{m.hint}</p>
+                <p className="text-xs font-medium text-[#64748B]">{m.label}</p>
+                <p className="num mt-1 text-xl font-semibold leading-none sm:text-[24px] text-[#1E3A5F]">{m.value}</p>
+                <p className="mt-1.5 text-xs text-[#64748B]">{m.hint}</p>
               </div>
             ))}
           </div>
@@ -63,19 +66,19 @@ export function AdminDashboardScreen({
         {pendingVerifications > 0 && (
           <div className="flex items-start justify-between gap-3 rounded-xl border border-[#FDEBC8] bg-[#FFFBEB] p-3.5">
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#A8372B]" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <h3 className="text-[12.5px] font-semibold text-[#6E4E0C]">
                   {pendingVerifications} account{pendingVerifications !== 1 ? 's' : ''} awaiting verification
                 </h3>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-[#8A5A0A]">
+                <p className="mt-0.5 text-xs leading-snug text-[#8A5A0A]">
                   Shop and organization documents need a decision.
                 </p>
               </div>
             </div>
             <button
               onClick={onGoToUsers}
-              className="shrink-0 cursor-pointer rounded-md bg-[#A8372B] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#5C2B26]"
+              className="btn-secondary shrink-0 px-2.5 py-1.5 text-xs"
             >
               Review
             </button>
@@ -83,37 +86,37 @@ export function AdminDashboardScreen({
         )}
 
         <div className="grid grid-cols-2 gap-2.5">
-          <button onClick={onGoToUsers} className="surface cursor-pointer p-3.5 text-left transition hover:border-[#CBD5E1]">
+          <button onClick={onGoToUsers} className="min-h-11 surface cursor-pointer p-3.5 text-left transition hover:border-[#CBD5E1]">
             <span className="flex items-center gap-2 text-[12px] font-semibold text-[#1E3A5F]">
-              <Users className="h-4 w-4 text-[#3B6EA5]" /> Verification
+              <Users className="h-4 w-4" /> Verification
             </span>
-            <span className="mt-1 block text-[11px] text-[#94A3B8]">Approve or reject accounts</span>
+            <span className="mt-1 block text-xs text-[#64748B]">Approve or reject accounts</span>
           </button>
-          <button onClick={onGoToDonations} className="surface cursor-pointer p-3.5 text-left transition hover:border-[#CBD5E1]">
+          <button onClick={onGoToDonations} className="min-h-11 surface cursor-pointer p-3.5 text-left transition hover:border-[#CBD5E1]">
             <span className="flex items-center gap-2 text-[12px] font-semibold text-[#1E3A5F]">
-              <Package className="h-4 w-4 text-[#DC4C3E]" /> Donations
+              <Package className="h-4 w-4" /> Donations
             </span>
-            <span className="mt-1 block text-[11px] text-[#94A3B8]">Follow live flows and issues</span>
+            <span className="mt-1 block text-xs text-[#64748B]">Follow live flows and issues</span>
           </button>
         </div>
 
         <button
           onClick={onGoToReports}
-          className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#EFF6FF] bg-[#EFF6FF] p-3.5 text-left transition hover:border-[#A9C6E4]"
+          className="min-h-11 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#EFF6FF] bg-[#EFF6FF] p-3.5 text-left transition hover:border-[#A9C6E4]"
         >
           <span className="flex items-center gap-2.5">
-            <TrendingUp className="h-4 w-4 text-[#1E3A5F]" />
+            <TrendingUp className="h-4 w-4" />
             <span>
               <span className="block text-[12px] font-semibold text-[#1E3A5F]">Impact analytics</span>
-              <span className="block text-[11px] text-[#2A4A6E]">Servings, families and monthly trend</span>
+              <span className="block text-xs text-[#2A4A6E]">Completed donations and estimated servings</span>
             </span>
           </span>
-          <ChevronRight className="h-4 w-4 text-[#1E3A5F]" />
+          <ChevronRight className="h-4 w-4" />
         </button>
 
         <div className="surface p-4">
           <h3 className="mb-2.5 text-[12px] font-semibold text-[#1E3A5F]">System status</h3>
-          <dl className="divide-y divide-[#E2E8F0] text-[11.5px]">
+          <dl className="divide-y divide-[#E2E8F0] text-xs">
             {[
               ['Database', 'Operational'],
               ['SmartMatch engine', 'Active'],
@@ -131,23 +134,23 @@ export function AdminDashboardScreen({
         </div>
       </div>
 
-      <section className="surface p-3.5">
+      <section className="surface min-w-0 p-3.5">
         <div className="mb-3 flex items-start justify-between gap-3 px-0.5">
           <div className="min-w-0">
             <h2 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#1E3A5F]">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#DC4C3E]" />
+              <MapPin className="h-3.5 w-3.5 shrink-0" />
               Platform activity
             </h2>
-            <p className="mt-0.5 pl-5 text-[11px] text-[#94A3B8]">
+            <p className="mt-0.5 pl-5 text-xs text-[#64748B]">
               Live donations and verified organizations
             </p>
           </div>
-          <span className="hidden shrink-0 rounded-full border border-[#E2E8F0] px-2.5 py-1 text-[10.5px] font-medium text-[#64748B] sm:inline-flex">
+          <span className="hidden shrink-0 rounded-full border border-[#E2E8F0] px-2.5 py-1 text-xs font-medium text-[#64748B] sm:inline-flex">
             Tap a pin
           </span>
         </div>
 
-        <div className="h-[55vh] min-h-[360px] max-h-[560px] w-full overflow-hidden rounded-xl border border-[#E2E8F0] xl:h-[72vh] xl:min-h-[520px] xl:max-h-[760px]">
+        <div className="h-[clamp(240px,42dvh,520px)] w-full min-w-0 overflow-hidden rounded-xl border border-[#E2E8F0] xl:h-[clamp(320px,calc(100dvh-180px),760px)]">
           <MapView
             center={[121.0244, 14.5995]}
             zoom={11}
@@ -180,7 +183,7 @@ export function AdminDashboardScreen({
                   lng: v.lng ?? getCityCoords(v.city.split(' / ')[0])[0],
                   lat: v.lat ?? getCityCoords(v.city.split(' / ')[0])[1],
                   name: `${v.name} (Volunteer)`,
-                  subtitle: `${v.vehicleType} • ${v.rating}★`,
+                  subtitle: `${v.vehicleType} • ${getVolunteerStats(v, donations, tasks).completed} completed`,
                   type: 'volunteer' as const,
                 })),
             ]}

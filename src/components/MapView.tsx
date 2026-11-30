@@ -1,3 +1,4 @@
+import { CITY_COORDS } from '../data/locations';
 import React, { useState } from 'react';
 import Map, { Layer, Marker, NavigationControl, Popup, Source } from 'react-map-gl/maplibre';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
@@ -44,14 +45,6 @@ export function MapView({
   );
   const selectedItem = items.find((item) => item.id === selectedItemId);
 
-  const getMarkerColor = (item: MapItem) => {
-    if (item.type === 'donation') return '#DC4C3E';
-    if (item.type === 'volunteer') return '#E59F1C';
-    if (item.urgency === 'Urgent') return '#DC4C3E';
-    if (item.urgency === 'Moderate') return '#E59F1C';
-    return '#1E3A5F';
-  };
-
   const getMarkerIcon = (item: MapItem) => {
     if (item.type === 'donation') return <Package className="w-5 h-5" />;
     if (item.type === 'volunteer') return <Truck className="w-5 h-5" />;
@@ -59,9 +52,9 @@ export function MapView({
   };
 
   const getMarkerBg = (item: MapItem) => {
-    if (item.type === 'donation') return 'bg-white border-2 border-[#DC4C3E]';
+    if (item.type === 'donation') return 'bg-white border-2 border-[#B86F67]';
     if (item.type === 'volunteer') return 'bg-[#E59F1C] border-2 border-white animate-pulse';
-    if (item.urgency === 'Urgent') return 'bg-[#FEF2F2] border-2 border-[#DC4C3E]';
+    if (item.urgency === 'Urgent') return 'bg-[var(--danger-soft)] border-2 border-[var(--danger)]';
     if (item.urgency === 'Moderate') return 'bg-[#FFFBEB] border-2 border-[#E59F1C]';
     return 'bg-[#EFF6FF] border-2 border-[#1E3A5F]';
   };
@@ -94,9 +87,9 @@ export function MapView({
               type="circle"
               paint={{
                 'circle-radius': ['*', ['get', 'radius'], 0.000009],
-                'circle-color': '#DC4C3E',
+                'circle-color': '#B86F67',
                 'circle-opacity': 0.12,
-                'circle-stroke-color': '#DC4C3E',
+                'circle-stroke-color': '#B86F67',
                 'circle-stroke-width': 2,
               }}
             />
@@ -120,7 +113,7 @@ export function MapView({
               }}
               title={item.name}
             >
-              <span style={{ color: item.type === 'volunteer' ? 'white' : getMarkerColor(item) }}>
+              <span>
                 {getMarkerIcon(item)}
               </span>
             </button>
@@ -140,7 +133,7 @@ export function MapView({
           >
             <div className="min-w-[180px] max-w-[240px] rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5 shadow-lg">
               <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 shrink-0" style={{ color: getMarkerColor(selectedItem) }} />
+                <MapPin className="h-4 w-4 shrink-0" />
                 <span className="break-words text-sm font-bold leading-snug text-[#1E3A5F]">{selectedItem.name}</span>
               </div>
               {selectedItem.subtitle && (
@@ -148,7 +141,7 @@ export function MapView({
               )}
               {selectedItem.urgency && (
                 <span className={`inline-block mt-1 px-2 py-0.5 text-xs font-bold rounded-full ${
-                  selectedItem.urgency === 'Urgent' ? 'bg-[#FEE2E2] text-[#A8372B]' :
+                  selectedItem.urgency === 'Urgent' ? 'bg-[var(--danger-soft)] text-[var(--danger-deep)]' :
                   selectedItem.urgency === 'Moderate' ? 'bg-[#FFFBEB] text-[#8A5A0A]' :
                   'bg-[#DBEAFE] text-[#1E3A5F]'
                 }`}>
@@ -166,26 +159,7 @@ export function MapView({
 }
 
 // Helper to convert city name to approximate Metro Manila coordinates
-export const CITY_COORDS: Record<string, [number, number]> = {
-  'Makati': [121.0244, 14.5547],
-  'Taguig': [121.0509, 14.5176],
-  'Pasay': [120.9934, 14.5378],
-  'Mandaluyong': [121.0285, 14.5794],
-  'Manila': [120.9842, 14.5995],
-  'Quezon City': [121.0509, 14.6760],
-  'San Juan': [121.0332, 14.6025],
-  'Pasig': [121.0804, 14.5764],
-  'Marikina': [121.1009, 14.6309],
-  'Caloocan': [120.9780, 14.6507],
-  'Valenzuela': [120.9667, 14.7000],
-  'Malabon': [120.9583, 14.6667],
-  'Navotas': [120.9417, 14.6833],
-  'Las Piñas': [120.9833, 14.4500],
-  'Parañaque': [121.0167, 14.4667],
-  'Muntinlupa': [121.0500, 14.3833],
-  'Pateros': [121.0667, 14.5333],
-  'Metro Manila': [121.0244, 14.5995],
-};
+export { CITY_COORDS } from '../data/locations';
 
 export function getCityCoords(city: string): [number, number] {
   return CITY_COORDS[city] ?? DEFAULT_CENTER;

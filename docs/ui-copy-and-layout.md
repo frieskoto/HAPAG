@@ -80,7 +80,7 @@ Safety copy is presented unboxed, after the primary content:
 
 | Location | Placement |
 | --- | --- |
-| Post Donation form | Certification checkbox and text sit **below** the "Post Donation & Notify Organizations" button, as a plain notice (no card, border or tinted panel) |
+| Post Donation form | Certification checkbox and text sit **before** the primary submit button, so the required confirmation is encountered before submission |
 | Donation detail | "Food Safety & Handling Details" sits **below** "Live Donation Tracking & Audit Log", as a plain section; the "Report Food Safety or Delivery Concern" button stays last |
 | Demo & food safety notice | Shown only on the Help & FAQs screen, as the last block below the FAQ list — there is no app-wide footer |
 
@@ -100,14 +100,18 @@ The palette splits 60 / 20 / 10 / 10.
 | `--card` | `#FFFFFF` | Cards, inputs, bottom sheets (60%) |
 | `--line` | `#E2E8F0` | Hairline borders and dividers (60%) |
 | `--ink` | `#1E3A5F` | Primary text and headings (20%) |
-| `--muted` / `--faint` | `#64748B` / `#94A3B8` | Secondary and tertiary text |
+| `--muted` / `--faint` | `#64748B` / `#64748B` | Secondary and tertiary text |
 | `--sapphire` / `--sapphire-deep` | `#1E3A5F` / `#16304F` | Home hero panels / sidebar and mobile header (20%) |
 | `--sapphire-mid` | `#3B6EA5` | Secondary buttons, map routes, positive states (20%) |
 | `--ice` / `--ice-soft` | `#DBEAFE` / `#EFF6FF` | Active highlights, SmartMatch info panels, trust badges (20%) |
-| `--terracotta` / `--terracotta-deep` | `#DC4C3E` / `#C43F32` | Primary action only — Post Donation, Accept Offer, Confirm Pickup/Delivery (10%) |
-| `--blush` | `#FEF2F2` | Accepted offers, urgent deadline surfaces (10%) |
+| `--terracotta` / `--terracotta-deep` | `#C44738` / `#C43F32` | Primary action only — Post Donation, Accept Offer, Confirm Pickup/Delivery (10%) |
+| `--blush` | `#FEF2F2` | Urgent deadline surfaces (10%) |
 | `--marigold` | `#E59F1C` | SmartMatch recommendations, volunteer route markers, pending verification (10%) |
 | `--cream` | `#FFFBEB` | Pending and priority reminder surfaces (10%) |
+| `--danger` / `--danger-deep` | `#9F1239` / `#881337` | Final destructive confirmation and destructive-action labels |
+| `--danger-soft` | `#FFF1F2` | Quiet destructive-action hover and warning-icon surroundings |
+
+Accepted and scheduled statuses use ice/sapphire treatments; coral is reserved for primary actions and urgent deadlines. Recommendations use marigold with dark ink. Essential small text uses muted slate (`#64748B`) or darker. Shared action buttons have a minimum height of 44px; alert dismiss controls keep a 16px icon inside a 44px target. Elevation is reserved for overlays and map controls, not content cards.
 
 Type: **Bricolage Grotesque** for headings, section titles and figures; **Instrument Sans** for body and controls. Use `.num` for any number that sits in a column (metrics, counts, scores) and `.ref` for reference codes.
 
@@ -122,6 +126,23 @@ Surfaces:
 
 1. Use the display names table above; keep code identifiers untouched.
 2. Prefer full-width content sections; add a max width only for focused forms that genuinely need one.
-3. Reuse the existing cards, colour tokens (`#1E3A5F`, `#3B6EA5`, `#DBEAFE`, `#EFF6FF`, `#DC4C3E`, `#E59F1C`, `#FFFFFF`, `#F8FAFC`, `#E2E8F0`) and `cursor-pointer` / `focus-visible:ring-*` treatments.
+3. Reuse the existing cards, colour tokens (`#1E3A5F`, `#3B6EA5`, `#DBEAFE`, `#EFF6FF`, `#C44738`, `#E59F1C`, `#FFFFFF`, `#F8FAFC`, `#E2E8F0`) and `cursor-pointer` / `focus-visible:ring-*` treatments.
 4. Place safety or demo disclaimers below the working content, unboxed.
 5. Log behaviour changes in `CHANGELOG.md` and update `README.md` when role names or flows change.
+
+## 9. Unified role flows (2026-11-30)
+
+- Every role can reach Profile, Account settings, and Alerts. Admin platform configuration is separate from personal preferences and remains reachable from Profile on mobile.
+- Use `.page-stack`, `.form-label`, `.form-field`, `.form-error`, `.btn-primary`, and `.btn-secondary` for new or changed controls. Essential form content uses 12px minimum labels and 14px fields, controls at least44px high, associated labels, sentence case, and one clear primary action per task.
+- Shared action language: Post surplus food, View details, Claim donation, Schedule pickup, Save profile. Do not describe one claim action with both Claim and Accept.
+- Profile contact, entity name, city, address, and volunteer vehicle details are editable and persisted locally. Existing donations retain their posted location; new posts use current details and allow per-post pickup overrides.
+- The personal preference controls unread navigation badges, not unsupported push delivery. Alerts remain in the inbox. Mark-read/clear/dismiss operations affect only the selected role, including that role's view of shared alerts.
+- Posting uses actual current time, explicit estimated servings, supported food/storage/unit options, structured preparation/expiry/collection dates, and certification before submit. Only kilograms allow fractional quantities.
+- Claim eligibility is shared by Organization Home, SmartMatch, Discover, Donation detail, and the final action. Verification, suspension, state, expiry, deadline, category, storage, reservations, route/radius, and estimated travel feasibility all matter. Capacity/current inventory/reservations use estimated servings, so kg and package counts are not added together.
+- Missing road-table routes use labeled straight-line estimates between supported city coordinates. Unknown routes are blocked; the app does not claim live navigation or live traffic data.
+- Scheduling uses editable date/time and verified available volunteers. Only involved accounts can schedule; only the matched Organization or assigned Volunteer can confirm distribution. A skipped unclaimed offer never changes another organization's reservation.
+- Demo account selection uses the entered local account email and remembers one selection per role. Registration remains pending until an Admin approves it. Never claim actual email verification, password authentication, recovery delivery, or document upload from this local prototype.
+- Impact reports derive from Distributed records in Philippine calendar periods. Unknown dates and fallback listing dates are disclosed. Do not fabricate multipliers, category shares, recipient counts, or financial values.
+- Native dialog handles destructive reset focus/Escape behavior. Cancel is the initial focused action. Do not add decorative loading delays, bouncing toasts, or page-load choreography.
+## 10. Browser routes and viewport layout (2026-11-30)
+The current route/file contract is documented in [browser-routes.md](browser-routes.md). Navigation uses real anchors, one shared label configuration, and role-named URLs. A 1024px breakpoint separates the scrollable desktop sidebar from safe-area-aware bottom navigation. Map dimensions use dynamic viewport clamps; this supersedes the earlier fixed map minimum-height prescriptions. Single-column forms, account/profile/settings, alerts, and detail pages use a centered readable column via .single-panel; this supersedes the earlier full-width-only rule for these screens. Multi-column dashboards retain available workspace width. Shared status/icon colors now include green completion, blue information, amber caution, and burgundy destructive/error meaning, with labels preserved.

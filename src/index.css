@@ -2,6 +2,8 @@
 
 @layer base {
   :root {
+    color-scheme: light;
+
     /* 60% — dominant base: white + soft neutral */
     --paper: #F8FAFC;          /* Soft Cloud White */
     --card: #FFFFFF;           /* Pure Card White */
@@ -12,21 +14,45 @@
     /* Ink */
     --ink: #1E3A5F;            /* Deep Sapphire Slate (headings, body) */
     --muted: #64748B;
-    --faint: #94A3B8;
+    --faint: #64748B;
     --strong-ink: #334155;
 
     /* 20% — secondary structure: deep sapphire + ice blue */
     --sapphire: #1E3A5F;       /* Deep Sapphire Slate */
     --sapphire-deep: #16304F;
     --sapphire-mid: #3B6EA5;
+    --sapphire-fill: #1E3A5F;
+    --sapphire-fill-ink: #F5F9FD;
+    --sapphire-fill-line: #16304F;
     --ice: #DBEAFE;            /* Soft Ice Blue */
     --ice-soft: #EFF6FF;
 
     /* 10% — primary action: warm terracotta coral */
-    --terracotta: #DC4C3E;     /* Warm Terracotta Coral */
-    --terracotta-deep: #C43F32;
-    --terracotta-soft: #E4655A;
+    --terracotta: #B86F67;     /* Muted Warm Terracotta Coral */
+    --terracotta-deep: #A85F57;
+    --terracotta-soft: #D6AAA4;
+    --terracotta-fill: #A85F57;
+    --terracotta-fill-ink: #FFF7F6;
     --blush: #FEF2F2;          /* Soft Blush Tint */
+    --danger: #B02A36;
+    --danger-deep: #8E1C27;
+    --danger-soft: #FBE6E9;
+    --success: #1F7A4C;
+    --success-deep: #15603A;
+    --success-soft: #E4F2E9;
+    --warning: #8A5A0A;
+    --warning-soft: #FFFBEB;
+    --info: #275D91;
+
+    /* Alert badge — a clear red, not the muted danger tint */
+    --alert: #D92D20;
+    --alert-ink: #FFFFFF;
+    --alert-line: #B42318;
+
+    /* Solid status fills used by toasts, sized for legible light text */
+    --toast-success: #1F7A4C;
+    --toast-success-ink: #F2FBF5;
+    --toast-success-line: #15603A;
 
     /* 10% — secondary highlight: warm marigold honey */
     --marigold: #E59F1C;       /* Warm Marigold Honey */
@@ -43,8 +69,52 @@
     --mint: var(--ice-soft);
   }
 
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #17222D;
+    --card: #212F3B;
+    --line: #3E4F5F;
+    --sand: #3E4F5F;
+    --wash: #283745;
+    --ink: #E9F0F7;
+    --muted: #C6D2DE;
+    --faint: #B2C0CC;
+    --strong-ink: #E0E9F1;
+    --sapphire: #E1EBF4;
+    --sapphire-deep: #C9D8E6;
+    --sapphire-mid: #A7C4DB;
+    --sapphire-fill: #2B4258;
+    --sapphire-fill-ink: #EFF6FC;
+    --sapphire-fill-line: #4A6781;
+    --ice: #3C586F;
+    --ice-soft: #2D4254;
+    --terracotta: #E2A69D;
+    --terracotta-deep: #F0C3BB;
+    --terracotta-soft: #D6AAA4;
+    --terracotta-fill: #A05B53;
+    --terracotta-fill-ink: #FFF7F6;
+    --blush: #3A2C2B;
+    --danger: #F28F9A;
+    --danger-deep: #FBC1C8;
+    --danger-soft: #452C31;
+    --success: #8FD6AE;
+    --success-deep: #C6EBD6;
+    --success-soft: #293F33;
+    --warning: #EBCB84;
+    --warning-soft: #443B2A;
+    --info: #A9CBE6;
+    --alert: #D63941;
+    --alert-ink: #FFFFFF;
+    --alert-line: #F08A90;
+    --toast-success: #2A8054;
+    --toast-success-ink: #F2FBF5;
+    --toast-success-line: #63A97F;
+    --marigold: #E59F1C;
+    --marigold-deep: #F0B23F;
+    --cream: #443B2A;
+  }
+
   html {
-    color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -56,7 +126,13 @@
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+    min-width: 0;
   }
+
+  html { scroll-padding-top: 1rem; }
+  img, svg, canvas { max-width: 100%; }
+  fieldset { min-inline-size: 0; }
 
   h1,
   h2,
@@ -93,6 +169,35 @@
 }
 
 @layer components {
+  .single-panel { width: 100%; max-width: 60rem; margin-inline: auto; }
+  .app-main {
+    min-width: 0;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 1024px) {
+    .app-main { padding-bottom: 2rem; }
+  }
+  .text-action { color: var(--terracotta); }
+  .text-info { color: var(--info); }
+  .text-success { color: var(--success); }
+  .text-warning { color: var(--warning); }
+  .text-danger { color: var(--danger); }
+  .page-stack { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+  .form-label { display: block; margin-bottom: 0.375rem; font-size: 0.75rem; line-height: 1.5; font-weight: 600; color: var(--ink); }
+  .form-field {
+    width: 100%; min-width: 0; min-height: 44px; padding: 0.625rem 0.75rem;
+    border: 1px solid var(--line); border-radius: 0.625rem;
+    background: var(--card); color: var(--ink); font: inherit; font-size: 0.875rem;
+  }
+  .form-field::placeholder { color: var(--muted); opacity: 1; }
+  textarea.form-field { resize: vertical; }
+  .form-field:disabled, .form-field[readonly] { background: var(--wash); color: var(--muted); }
+  .form-error { color: var(--danger); font-size: 0.875rem; line-height: 1.5; }
+
+  .btn-primary:disabled, .btn-secondary:disabled, .btn-danger:disabled {
+    cursor: not-allowed; opacity: 0.55;
+  }
   /* One surface: hairline border, no drop shadow. Elevation belongs to interaction. */
   .surface {
     background: var(--card);
@@ -143,22 +248,6 @@
     color: var(--muted);
   }
 
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: 0.625rem;
-    background: var(--terracotta);
-    color: #fff;
-    font-weight: 600;
-    transition: background-color 140ms ease;
-  }
-
-  .btn-primary:hover {
-    background: var(--terracotta-deep);
-  }
-
   .btn-secondary {
     display: inline-flex;
     align-items: center;
@@ -169,6 +258,8 @@
     border: 1px solid var(--line);
     color: var(--sapphire);
     font-weight: 600;
+    min-height: 44px;
+    cursor: pointer;
     transition: border-color 140ms ease, background-color 140ms ease;
   }
 
@@ -176,4 +267,203 @@
     background: var(--ice-soft);
     border-color: #BFDBFE;
   }
+
+  .btn-success {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border-radius: 0.625rem;
+    border: 1px solid #16603A;
+    background: #1F7A4C;
+    color: #F2FBF5;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .btn-success:hover {
+    border-color: #12532F;
+    background: #196540;
+  }
+
+  .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border-radius: 0.625rem;
+    border: 1px solid #8E1C27;
+    background: #B02A36;
+    color: #FFF4F5;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .btn-danger:hover {
+    border-color: #7A1620;
+    background: #971F2A;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Dark theme remaps.
+
+   These deliberately live outside every @layer. Tailwind puts utilities in a
+   later cascade layer than base, and a later layer wins regardless of
+   specificity — so theme remaps written inside @layer base never applied to
+   the hard-coded hex classes used across the screens. Unlayered rules win
+   over all layered utilities.
+--------------------------------------------------------------------------- */
+
+/* Surfaces */
+:root[data-theme="dark"] [class~="bg-[#F8FAFC]"],
+:root[data-theme="dark"] [class*="bg-[#F8FAFC]/"] {
+  background-color: var(--paper);
+}
+
+:root[data-theme="dark"] [class~="bg-white"],
+:root[data-theme="dark"] [class~="bg-[#FFFFFF]"] {
+  background-color: var(--card);
+}
+
+:root[data-theme="dark"] [class~="bg-[#EFF6FF]"] {
+  background-color: var(--ice-soft);
+}
+
+:root[data-theme="dark"] [class~="bg-[#DBEAFE]"],
+:root[data-theme="dark"] [class*="bg-[#DBEAFE]/"] {
+  background-color: var(--ice);
+}
+
+:root[data-theme="dark"] [class~="bg-[#F1F5F9]"] {
+  background-color: var(--wash);
+}
+
+:root[data-theme="dark"] [class~="bg-[#FFFBEB]"] {
+  background-color: var(--warning-soft);
+}
+
+:root[data-theme="dark"] [class~="bg-[#FEF2F2]"],
+:root[data-theme="dark"] [class~="bg-[#FEE2E2]"] {
+  background-color: var(--danger-soft);
+}
+
+:root[data-theme="dark"] [class~="bg-[#1E3A5F]"] {
+  background-color: #24384D;
+}
+
+/* Text */
+:root[data-theme="dark"] [class~="text-[#1E3A5F]"],
+:root[data-theme="dark"] [class~="text-[#334155]"] {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] [class~="text-[#64748B]"],
+:root[data-theme="dark"] [class~="text-[#CBD5E1]"],
+:root[data-theme="dark"] .text-slate-300,
+:root[data-theme="dark"] .text-slate-400,
+:root[data-theme="dark"] .text-slate-500,
+:root[data-theme="dark"] .text-slate-600,
+:root[data-theme="dark"] .text-slate-700 {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] [class~="text-[#3B6EA5]"] {
+  color: var(--sapphire-mid);
+}
+
+:root[data-theme="dark"] [class~="text-[#8A5A0A]"],
+:root[data-theme="dark"] [class~="text-[#6E4E0C]"] {
+  color: #EBCB84;
+}
+
+:root[data-theme="dark"] [class~="text-[#A8372B]"],
+:root[data-theme="dark"] [class~="text-[#8C2F25]"] {
+  color: #F2B7AE;
+}
+
+:root[data-theme="dark"] [class~="text-[#93B4D4]"],
+:root[data-theme="dark"] [class~="text-[#A9C6E4]"],
+:root[data-theme="dark"] [class~="text-[#8FA9C6]"] {
+  color: #C4D7E7;
+}
+
+:root[data-theme="dark"] [class~="text-[#F8FAFC]"] {
+  color: #F2F7FB;
+}
+
+/* Never pure white on dark; near-white stays gentle on the eyes. */
+:root[data-theme="dark"] .text-white,
+:root[data-theme="dark"] [class~="text-white"],
+:root[data-theme="dark"] [class~="hover:text-white"]:hover {
+  color: #F2F7FB;
+}
+
+/* Borders */
+:root[data-theme="dark"] [class~="border-[#E2E8F0]"],
+:root[data-theme="dark"] [class~="border-[#CBD5E1]"],
+:root[data-theme="dark"] [class~="border-[#BFDBFE]"],
+:root[data-theme="dark"] [class~="border-[#FDEBC8]"],
+:root[data-theme="dark"] [class~="border-[#EFF6FF]"],
+:root[data-theme="dark"] [class~="border-[#A9C6E4]"] {
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] [class~="border-[#1E3A5F]"] {
+  border-color: var(--sapphire-mid);
+}
+
+:root[data-theme="dark"] [class*="border-[#3B6EA5]/"] {
+  border-color: #46617A;
+}
+
+/* Buttons keep readable label contrast on their tinted fills */
+:root[data-theme="dark"] .btn-secondary {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--sapphire);
+}
+
+:root[data-theme="dark"] .btn-secondary:hover {
+  background: var(--ice-soft);
+  border-color: #66849C;
+}
+
+:root[data-theme="dark"] .btn-success {
+  border-color: #63A97F;
+  background: #2A8054;
+  color: #F2FBF5;
+}
+
+:root[data-theme="dark"] .btn-success:hover {
+  border-color: #7BC196;
+  background: #23724A;
+}
+
+:root[data-theme="dark"] .btn-danger {
+  border-color: #E0707C;
+  background: #C0353F;
+  color: #FFF4F5;
+}
+
+:root[data-theme="dark"] .btn-danger:hover {
+  border-color: #EE8A94;
+  background: #B62F39;
+}
+
+/* Scrollbars */
+:root[data-theme="dark"] {
+  scrollbar-color: #465868 var(--paper);
+}
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .surface,
+:root[data-theme="dark"] .surface-quiet,
+:root[data-theme="dark"] .form-field,
+:root[data-theme="dark"] .btn-secondary {
+  scrollbar-color: #465868 var(--card);
 }

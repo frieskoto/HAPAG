@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateSmartMatches } from '../smartmatch';
+import { calculateDonationMatches, calculateSmartMatches } from '../smartmatch';
 import type { Donation, User } from '../../types';
 
 const baseDonation: Donation = {
@@ -58,6 +58,10 @@ const makeOrg = (overrides: Partial<User>): User => ({
 });
 
 describe('calculateSmartMatches', () => {
+  it('marks a category-incompatible offer as unclaimable, even when it is nearby', () => {
+    const [match] = calculateDonationMatches(makeOrg({ acceptedCategories: ['Canned Goods'] }), [baseDonation]);
+    expect(match).toMatchObject({ claimable: false, claimError: expect.stringMatching(/expired|deadline|category/i) });
+  });
   it('returns empty array when donation is null', () => {
     expect(calculateSmartMatches(null, [makeOrg({})])).toEqual([]);
   });

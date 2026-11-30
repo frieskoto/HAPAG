@@ -29,8 +29,8 @@ describe('DonorDashboard', () => {
       />
     );
 
-    expect(markup).toContain('Post Surplus Food Donation');
-    expect(markup).toMatch(/<p[^>]*>Total Posted<\/p><p[^>]*>0<\/p>/);
+    expect(markup).toContain('Post surplus food');
+    expect(markup).toMatch(/<p[^>]*>Total posted<\/p><p[^>]*>0<\/p>/);
     expect(markup).toContain('data-testid="map-view"');
     expect(markup).toContain('data-initial-popup="false"');
     expect(markup).not.toContain('Recent Donation Activities');

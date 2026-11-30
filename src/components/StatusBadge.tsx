@@ -7,10 +7,10 @@ interface StatusBadgeProps {
 const TONES: Record<string, { bg: string; text: string; dot: string }> = {
   Available: { bg: 'bg-[#EFF6FF]', text: 'text-[#1E3A5F]', dot: 'bg-[#3B6EA5]' },
   Offered: { bg: 'bg-[#FFFBEB]', text: 'text-[#8A5A0A]', dot: 'bg-[#E59F1C]' },
-  Accepted: { bg: 'bg-[#FEF2F2]', text: 'text-[#A8372B]', dot: 'bg-[#DC4C3E]' },
-  'Scheduled for Pickup': { bg: 'bg-[#FEF2F2]', text: 'text-[#A8372B]', dot: 'bg-[#DC4C3E]' },
-  Distributed: { bg: 'bg-[#1E3A5F]', text: 'text-white', dot: 'bg-[#EFF6FF]' },
-  Cancelled: { bg: 'bg-[#FEE2E2]', text: 'text-[#8C2F25]', dot: 'bg-[#B93A2F]' },
+  Accepted: { bg: 'bg-[var(--success-soft)]', text: 'text-[var(--success)]', dot: 'bg-[var(--success)]' },
+  'Scheduled for Pickup': { bg: 'bg-[#DBEAFE]', text: 'text-[#1E3A5F]', dot: 'bg-[#1E3A5F]' },
+  Distributed: { bg: 'bg-[var(--success-soft)]', text: 'text-[var(--success)]', dot: 'bg-[var(--success)]' },
+  Cancelled: { bg: 'bg-[var(--danger-soft)]', text: 'text-[var(--danger-deep)]', dot: 'bg-[var(--danger)]' },
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {
@@ -18,7 +18,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone.bg} ${tone.text}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${tone.bg} ${tone.text}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
       {status}

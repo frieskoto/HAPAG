@@ -46,8 +46,13 @@ export interface User {
   hasTransport?: boolean;
   vehicleType?: string;
   available?: boolean;
+  showAlertBadges?: boolean;
+  darkMode?: boolean;
+  /** Organization account this volunteer joined; only that organization can assign tasks. */
+  volunteerOrgId?: string;
+  currentNeedsText?: string;
+  /** Historical deliveries completed before this demo session; live work is counted from donations and tasks. */
   completedDeliveries?: number;
-  rating?: number;
   title?: string;
   barangay?: string;
   exactAddress?: string;
@@ -103,6 +108,46 @@ export interface Donation {
   createdAt: string;
   timeline: TimelineEvent[];
   distributionNote?: string;
+  safetyConfirmed?: boolean;
+  /** Shop confirmation that the volunteer collected the food, with photo proof. */
+  pickupConfirmedAt?: string;
+  pickupPhotoUrl?: string;
+  /** Volunteer proof that the food reached the organization. */
+  handoverAt?: string;
+  handoverPhotoUrl?: string;
+}
+
+export interface VolunteerTask {
+  id: string;
+  orgId: string;
+  orgName: string;
+  volunteerId: string;
+  volunteerName: string;
+  /** Active donation this task was picked from. */
+  donationId: string | null;
+  refNumber?: string;
+  title: string;
+  kind: string;
+  dueDateTime: string;
+  notes: string;
+  donorName?: string;
+  /**
+   * Assigned: waiting for the shop to confirm collection with a photo.
+   * PickedUp: shop confirmed collection; waiting for the volunteer's delivery photo.
+   * Returned: delivery photo sent; waiting for the organization to mark it complete.
+   * Submitted: legacy demo status treated as Returned.
+   */
+  status: 'Assigned' | 'PickedUp' | 'Returned' | 'Submitted' | 'Completed' | 'Cancelled';
+  createdAt: string;
+  /** Legacy timestamp from when volunteers marked tasks complete themselves. */
+  submittedAt?: string;
+  pickupConfirmedAt?: string;
+  pickupConfirmedBy?: string;
+  pickupPhotoUrl?: string;
+  returnedAt?: string;
+  deliveryPhotoUrl?: string;
+  verifiedAt?: string;
+  verifiedBy?: string;
 }
 
 export interface Notification {
@@ -113,6 +158,8 @@ export interface Notification {
   message: string;
   time: string;
   read: boolean;
+  readBy?: Role[];
+  dismissedBy?: Role[];
 }
 
 export interface Issue {

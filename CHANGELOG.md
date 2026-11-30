@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (Web routes and adaptive layout - 2026-11-30)
+- Connected existing screen files through role route modules with readable resource URLs, browser titles, direct links, Back/Forward history, and recovery pages.
+- Converted primary navigation and profile menu entries to real links with correct modified-click/new-tab behavior and shared labels.
+- Added a scrollable desktop sidebar at1024px, safe-area-aware tablet/mobile bottom navigation, dynamic viewport map heights, wrapping cards, and centered single-column pages.
+- Added purposeful icon/status colors and separated personal settings from Admin platform configuration URLs.
+- Fixed registration type selection when opened directly through an Organization registration URL.
+- Saved pre-change source/docs backup under `.backups/web-routes-20261130-221838/`.
+
+### Changed (Unified role flows - 2026-11-30)
+- Applied flat surfaces, consistent form fields/actions, sentence-case labels, readable text, and keyboard-accessible controls throughout role screens, profile, settings, and demo onboarding.
+- Added validated local profile editing and per-account unread-badge preferences; scoped notification actions to each role, including shared alerts.
+- Replaced fixed posting/scheduling dates with editable current-clock validation, explicit servings, pickup city/address overrides, supported option validation, and eligible volunteers.
+- Centralized claim eligibility, reservation-aware serving capacity, route estimates, travel/deadline feasibility, and role/ownership/state transition guards.
+- Corrected local demo account identity selection and removed false password/email/document-service claims. Removed artificial splash/role-switch delays and toast bounce.
+- Replaced fabricated impact multipliers and fixed percentages with completed-record calculations and dated period filters.
+- Retained two backup versions; restore scripts preserve the replaced source and restore the selected snapshot completely.
+
+### Changed (Visual consistency - 2026-11-30)
+- Unified SmartMatch, donation details, admin verification, alerts, and settings around flat 14px surfaces and clearer spacing.
+- Darkened primary coral to `#C44738`, increased faint text contrast, and separated marigold recommendations, blue in-progress statuses, and burgundy destructive confirmation.
+- Replaced decorative donation-detail emoji/gradients with a consistent food icon; made labels sentence case and separated dense metadata.
+- Increased shared action and alert-dismiss targets, and clarified the existing reset confirmation without changing workflows.
+- Saved the previous source/docs/entry HTML in `.backups/ui-look-20261130-214442/before.zip`; `restore.ps1` alongside it restores that snapshot.
+
 ### Changed (Delivery Stages Removed — 2026-11-29)
 - **Donation ladder simplified**: the `Picked Up` and `Delivered` stages were removed. A donation now runs `Available → Accepted → Scheduled for Pickup → Distributed`, with distribution confirmed directly.
 - **Volunteers kept**: riders still accept pickup assignments and close their task with **Confirm Handover**, which marks the donation Distributed and notifies the Shop.

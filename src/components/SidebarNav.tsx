@@ -1,27 +1,7 @@
-import type { ComponentType } from 'react';
-import {
-  Home,
-  Package,
-  Sparkles,
-  Bell,
-  User as UserIcon,
-  Truck,
-  CheckCircle2,
-  BarChart3,
-  Users,
-  FileText,
-  Settings,
-  RotateCcw,
-  LogIn,
-} from 'lucide-react';
+import { LogIn, RotateCcw } from 'lucide-react';
+import { NAV_ITEMS, followAppLink } from '../data/navigation';
+import { getRoleHomePath, getTabPath } from '../routes/navigation';
 import type { Role, User } from '../types';
-
-interface SidebarNavItem {
-  id: string;
-  label: string;
-  icon: ComponentType<{ className?: string }>;
-  badge?: number;
-}
 
 interface SidebarNavProps {
   activeRole: Role;
@@ -35,137 +15,78 @@ interface SidebarNavProps {
 }
 
 export function SidebarNav({
-  activeRole,
-  activeTab,
-  currentUser,
-  unreadNotifCount,
-  onSelectTab,
-  onSwitchRole,
-  onOpenAuth,
-  onResetDemo,
+  activeRole, activeTab, currentUser, unreadNotifCount, onSelectTab, onSwitchRole, onOpenAuth, onResetDemo,
 }: SidebarNavProps) {
-  const navConfigs: Record<Role, SidebarNavItem[]> = {
-    donor: [
-      { id: 'home', label: 'Home', icon: Home },
-      { id: 'donations', label: 'My donations', icon: Package },
-      { id: 'notifications', label: 'Alerts', icon: Bell, badge: unreadNotifCount },
-      { id: 'profile', label: 'Profile', icon: UserIcon },
-    ],
-    organization: [
-      { id: 'home', label: 'Home', icon: Home },
-      { id: 'smartmatch', label: 'SmartMatch', icon: Sparkles },
-      { id: 'notifications', label: 'Alerts', icon: Bell, badge: unreadNotifCount },
-      { id: 'profile', label: 'Profile', icon: UserIcon },
-    ],
-    volunteer: [
-      { id: 'home', label: 'Home', icon: Home },
-      { id: 'assignments', label: 'Assignments', icon: Truck },
-      { id: 'activities', label: 'Activity', icon: CheckCircle2 },
-      { id: 'notifications', label: 'Alerts', icon: Bell, badge: unreadNotifCount },
-      { id: 'profile', label: 'Profile', icon: UserIcon },
-    ],
-    admin: [
-      { id: 'dashboard', label: 'Home', icon: BarChart3 },
-      { id: 'users', label: 'Users', icon: Users },
-      { id: 'donations', label: 'Donations', icon: Package },
-      { id: 'reports', label: 'Reports', icon: FileText },
-      { id: 'settings', label: 'Settings', icon: Settings },
-    ],
-  };
-
   const roles: { id: Role; label: string }[] = [
     { id: 'donor', label: 'Shop' },
     { id: 'organization', label: 'Organization' },
     { id: 'volunteer', label: 'Volunteer' },
     { id: 'admin', label: 'Admin' },
   ];
-
-  const items = navConfigs[activeRole] || navConfigs.donor;
+  const items = NAV_ITEMS[activeRole];
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-[#132943] bg-[#16304F] p-4 text-[#F8FAFC] md:flex">
+    <aside className="group/sidebar sticky top-0 hidden h-dvh w-20 shrink-0 flex-col overflow-hidden overflow-y-auto overscroll-contain border-r border-[var(--line)] bg-[var(--card)] p-3 text-[var(--ink)] transition-[width] duration-200 ease-out hover:w-64 focus-within:w-64 lg:flex">
       <div className="space-y-6">
-        {/* Brand */}
         <div className="flex items-center gap-2.5 px-1">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--paper)] p-0.5">
             <img src="/hapag-mark.png" alt="HAPAG logo" className="h-full w-full object-contain" />
           </div>
-          <div className="min-w-0">
-            <p className="font-['Bricolage_Grotesque'] text-[17px] font-semibold leading-none tracking-tight text-white">
-              HAPAG
-            </p>
-            <p className="mt-1 truncate text-[11px] text-[#A9C6E4]">
-              {currentUser?.businessName || currentUser?.orgName || currentUser?.name}
-            </p>
+          <div className="min-w-0 w-0 opacity-0 overflow-hidden transition-[width,opacity] duration-150 group-hover/sidebar:w-44 group-hover/sidebar:opacity-100 group-focus-within/sidebar:w-44 group-focus-within/sidebar:opacity-100">
+            <p className="font-['Bricolage_Grotesque'] text-[17px] font-semibold leading-none tracking-tight text-[var(--ink)]">HAPAG</p>
+            <p className="mt-1 truncate text-xs text-[var(--muted)]">{currentUser?.businessName || currentUser?.orgName || currentUser?.name}</p>
           </div>
         </div>
 
-        {/* Role switcher */}
-        <div>
-          <p className="px-1 pb-1.5 text-[11px] font-medium text-[#93B4D4]">Viewing as</p>
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#132943] p-1">
-            {roles.map((r) => (
-              <button
-                key={r.id}
-                onClick={() => onSwitchRole(r.id)}
-                className={`rounded-md px-2 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
-                  activeRole === r.id
-                    ? 'bg-[#F8FAFC] text-[#16304F]'
-                    : 'text-[#A9C6E4] hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                {r.label}
-              </button>
+        <div className="group-hover/sidebar:block group-focus-within/sidebar:block">
+          <p className="hidden px-1 pb-1.5 text-xs font-medium text-[var(--muted)] group-hover/sidebar:block group-focus-within/sidebar:block">Viewing as</p>
+          <nav aria-label="Demo role" className="grid grid-cols-1 gap-1 rounded-lg bg-[var(--wash)] p-1 group-hover/sidebar:grid-cols-2 group-focus-within/sidebar:grid-cols-2">
+            {roles.map(role => (
+              <a key={role.id} href={getRoleHomePath(role.id)}
+                onClick={event => followAppLink(event, () => onSwitchRole(role.id))}
+                aria-current={activeRole === role.id ? 'true' : undefined}
+                title={role.label}
+                className={`flex min-h-11 items-center justify-center rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-[var(--sapphire)] ${activeRole === role.id ? 'bg-[var(--paper)] text-[var(--ink)]' : 'text-[var(--muted)] hover:bg-[var(--wash)] hover:text-[var(--ink)]'}`}>
+                <span className="hidden group-hover/sidebar:inline group-focus-within/sidebar:inline">{role.label}</span>
+                <span className="group-hover/sidebar:hidden group-focus-within/sidebar:hidden">{role.label.slice(0, 1)}</span>
+              </a>
             ))}
-          </div>
+          </nav>
         </div>
 
-        {/* Navigation */}
-        <nav className="space-y-0.5">
-          {items.map((item) => {
+        <nav aria-label="Main navigation" className="space-y-0.5">
+          {items.map(item => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
+            const badge = item.id === 'notifications' ? unreadNotifCount : 0;
             return (
-              <button
-                key={item.id}
-                onClick={() => onSelectTab(item.id)}
+              <a key={item.id} href={getTabPath(activeRole, item.id)}
+                onClick={event => followAppLink(event, () => onSelectTab(item.id))}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex w-full cursor-pointer items-center justify-between rounded-md border-l-2 py-2 pl-2.5 pr-3 text-[12.5px] font-medium transition ${
-                  isActive
-                    ? 'border-[#E59F1C] bg-[#24405F] text-white'
-                    : 'border-transparent text-[#A9C6E4] hover:border-[#2A4A6E] hover:text-white'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className={`h-4 w-4 ${isActive ? 'text-[#E59F1C]' : ''}`} />
-                  {item.label}
+                title={item.label}
+                className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-md border-l-2 py-2 pl-2.5 pr-3 text-[13px] font-medium transition-colors focus-visible:outline-[var(--sapphire)] ${isActive ? 'border-[var(--sapphire)] bg-[var(--ice-soft)] text-[var(--ink)]' : 'border-transparent text-[var(--muted)] hover:bg-[var(--wash)] hover:text-[var(--ink)]'}`}>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <Icon aria-hidden={true} className="h-[18px] w-[18px] shrink-0" />
+                  <span className="w-0 overflow-hidden whitespace-nowrap opacity-0 transition-[width,opacity] duration-150 group-hover/sidebar:w-36 group-hover/sidebar:opacity-100 group-focus-within/sidebar:w-36 group-focus-within/sidebar:opacity-100">{item.label}</span>
                 </span>
-                {item.badge && item.badge > 0 ? (
-                  <span className="ref rounded-full bg-[#DC4C3E] px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                    {item.badge}
-                  </span>
-                ) : null}
-              </button>
+                {badge > 0 && <span className="num rounded-full bg-[var(--alert)] px-1.5 py-0.5 text-xs font-bold text-[var(--alert-ink)]" aria-label={`${badge} unread alerts`}>{badge > 99 ? '99+' : badge}</span>}
+              </a>
             );
           })}
         </nav>
       </div>
 
-      <div className="space-y-1 border-t border-[#24405F] pt-3">
-        <button
-          onClick={onOpenAuth}
-          className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-[11.5px] font-medium text-[#A9C6E4] transition hover:bg-white/5 hover:text-white"
-        >
-          <LogIn className="h-4 w-4" />
-          Sign-in flow
-        </button>
-        <button
-          onClick={onResetDemo}
-          className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-[11.5px] font-medium text-[#93B4D4] transition hover:bg-[#5C2B26] hover:text-[#FCDCD6]"
-        >
-          <RotateCcw className="h-4 w-4" />
-          Reset demo data
-        </button>
+      <div className="mt-auto shrink-0 pt-6">
+        <div className="space-y-1 border-t border-[var(--line)] pt-3">
+          <a href="/welcome" onClick={event => followAppLink(event, onOpenAuth)} title="Demo accounts" className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-[var(--muted)] transition-colors hover:bg-[var(--wash)] hover:text-[var(--ink)] focus-visible:outline-[var(--sapphire)]">
+            <LogIn aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span className="w-0 overflow-hidden whitespace-nowrap opacity-0 transition-[width,opacity] duration-150 group-hover/sidebar:w-36 group-hover/sidebar:opacity-100 group-focus-within/sidebar:w-36 group-focus-within/sidebar:opacity-100">Demo accounts</span>
+          </a>
+          <button onClick={onResetDemo} title="Reset demo data" className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-[var(--danger)] transition-colors hover:bg-[var(--danger-soft)] hover:text-[var(--danger-deep)] focus-visible:outline-[var(--danger)]">
+            <RotateCcw aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span className="w-0 overflow-hidden whitespace-nowrap opacity-0 transition-[width,opacity] duration-150 group-hover/sidebar:w-36 group-hover/sidebar:opacity-100 group-focus-within/sidebar:w-36 group-focus-within/sidebar:opacity-100">Reset demo data</span>
+          </button>
+        </div>
       </div>
     </aside>
   );

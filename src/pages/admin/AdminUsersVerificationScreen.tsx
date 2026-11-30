@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import type { User } from '../../types';
 
+const ROLE_LABELS: Record<string, string> = {
+  donor: 'Shop',
+  organization: 'Organization',
+  volunteer: 'Volunteer',
+  admin: 'Admin',
+};
+
 interface AdminUsersVerificationScreenProps {
   users: User[];
   onVerifyUser: (userId: string, approve: boolean) => void;
@@ -22,20 +29,20 @@ export function AdminUsersVerificationScreen({
   });
 
   return (
-    <div className="space-y-3.5">
-      <h2 className="text-lg font-extrabold text-[#1E3A5F]">User & Document Verification</h2>
+    <div className="space-y-5">
+      <h2 className="text-lg font-semibold text-[#1E3A5F]">User & document verification</h2>
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         {[
-          { id: 'all', label: 'All Users' },
-          { id: 'pending', label: 'Pending Review' },
+          { id: 'all', label: 'All users' },
+          { id: 'pending', label: 'Pending review' },
           { id: 'donor', label: 'Shops' },
-          { id: 'organization', label: 'Orgs' },
+          { id: 'organization', label: 'Organizations' },
         ].map((t) => (
           <button
             key={t.id}
             onClick={() => setRoleFilter(t.id)}
-            className={`px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 cursor-pointer ${
+            className={`min-h-11 px-3 py-2 rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
               roleFilter === t.id ? 'bg-[#1E3A5F] text-white' : 'bg-[#F8FAFC] text-slate-700'
             }`}
           >
@@ -44,27 +51,25 @@ export function AdminUsersVerificationScreen({
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {filtered.map((u) => (
-          <div key={u.id} className="p-3.5 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm space-y-2">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-bold uppercase text-[#3B6EA5]">
-                  {u.role} • {u.city}
-                </span>
-                <h3 className="text-sm font-extrabold text-[#1E3A5F]">
+          <div key={u.id} className="surface p-4 space-y-4 min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1 basis-44">
+                <h3 className="text-sm font-semibold text-[#1E3A5F]">
                   {u.businessName || u.orgName || u.name}
                 </h3>
-                <p className="text-[11px] text-slate-500">
-                  Rep: {u.name} • {u.email}
-                </p>
+                <p className="text-xs text-slate-600 mt-1">{ROLE_LABELS[u.role] || u.role}</p>
+                <p className="text-xs text-slate-600">{u.city}</p>
+                <p className="text-xs text-slate-600 mt-2">Representative: {u.name}</p>
+                <p className="text-xs text-slate-600 break-all">{u.email}</p>
               </div>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                className={`px-2 py-1 rounded-full text-xs font-semibold ${
                   u.suspended
-                    ? 'bg-[#FEE2E2] text-[#A8372B]'
+                    ? 'bg-[var(--danger-soft)] text-[var(--danger-deep)]'
                     : u.verificationStatus === 'Verified'
-                    ? 'bg-[#DBEAFE] text-[#1E3A5F]'
+                    ? 'bg-[var(--success-soft)] text-[var(--success)]'
                     : 'bg-[#FFFBEB] text-[#8A5A0A]'
                 }`}
               >
@@ -73,31 +78,34 @@ export function AdminUsersVerificationScreen({
             </div>
 
             {u.documents && (
-              <div className="p-2 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] text-[10px] text-slate-600">
-                <strong>Submitted Docs:</strong> {u.documents.join(' • ')}
+              <div className="pt-3 border-t border-[#E2E8F0] text-xs text-slate-600">
+                <strong className="font-semibold">Submitted documents:</strong>
+                <ul className="mt-1 space-y-1">
+                  {u.documents.map((document, index) => <li key={`${document}-${index}`}>{document}</li>)}
+                </ul>
               </div>
             )}
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2 pt-1">
               {u.verificationStatus === 'Pending' && (
                 <>
                   <button
                     onClick={() => onVerifyUser(u.id, false)}
-                    className="flex-1 py-1.5 rounded-xl bg-[#FEF2F2] text-[#A8372B] text-xs font-bold cursor-pointer"
+                    className="btn-danger flex-1 px-3 py-2 text-xs"
                   >
                     Reject
                   </button>
                   <button
                     onClick={() => onVerifyUser(u.id, true)}
-                    className="flex-1 py-1.5 rounded-xl bg-[#1E3A5F] text-white text-xs font-bold cursor-pointer"
+                    className="btn-success flex-1 px-3 py-2 text-xs"
                   >
-                    Approve & Verify
+                    Approve & verify
                   </button>
                 </>
               )}
               <button
                 onClick={() => onToggleSuspend(u.id)}
-                className="px-3 py-1.5 rounded-xl bg-[#F8FAFC] text-slate-700 text-[11px] font-bold cursor-pointer"
+                className={u.suspended ? 'btn-success min-h-11 px-3 py-2 text-xs' : 'btn-danger min-h-11 px-3 py-2 text-xs'}
               >
                 {u.suspended ? 'Reinstate' : 'Suspend'}
               </button>

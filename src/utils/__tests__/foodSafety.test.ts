@@ -45,4 +45,20 @@ describe('validateDonationSafety', () => {
     );
     expect(result).toEqual({ valid: true });
   });
+
+  it.each(['2026-11-29T10:01', 'invalid'])('rejects future or invalid preparation time %s', (prepDateTime) => {
+    const result = validateDonationSafety({ foodName: 'Bread', quantity: 20, expiryDateTime: '2026-11-29T18:00', safetyConfirmed: true, prepDateTime }, now);
+    expect(result.valid).toBe(false);
+    expect(result.error).toMatch(/preparation/i);
+  });
+
+  it.each(['', 'invalid', '2026-11-29T09:00', '2026-11-29T19:00'])('rejects invalid collection deadline %s', (collectionDeadline) => {
+    const result = validateDonationSafety({ foodName: 'Bread', quantity: 20, expiryDateTime: '2026-11-29T18:00', safetyConfirmed: true, prepDateTime: '2026-11-29T08:00', collectionDeadline }, now);
+    expect(result.valid).toBe(false);
+    expect(result.error).toMatch(/collection/i);
+  });
+
+  it('allows collection exactly at expiry', () => {
+    expect(validateDonationSafety({ foodName: 'Bread', quantity: 20, expiryDateTime: '2026-11-29T18:00', safetyConfirmed: true, prepDateTime: '2026-11-29T08:00', collectionDeadline: '2026-11-29T18:00' }, now)).toEqual({ valid: true });
+  });
 });

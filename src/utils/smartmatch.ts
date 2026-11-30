@@ -1,5 +1,6 @@
 import { ROAD_DISTANCE_MATRIX } from '../data/fixtures';
 import type { Donation, SmartMatchResult, User } from '../types';
+import { getDonationClaimError, getDonationRoute, getRemainingOrgCapacity } from './donationEligibility';
 
 export function calculateSmartMatches(
   donation: Donation | null | undefined,
@@ -31,7 +32,7 @@ export function calculateSmartMatches(
 
     const categoryMatch = acceptedCategories.includes(donation.category);
     const remainingCapacity = Math.max(0, maxCapacity - currentLoad);
-    const capacitySufficient = remainingCapacity >= donation.quantity;
+    const capacitySufficient = Number.isFinite(donation.estimatedServings) && donation.estimatedServings > 0 && remainingCapacity >= donation.estimatedServings;
     const storageCompatible = storageFacilities.includes(donation.storageReq);
     const withinRadius = distanceKm <= maxRadiusKm;
 
@@ -89,6 +90,9 @@ export interface DonationMatchBreakdownItem {
 }
 
 export interface DonationMatchResult {
+  distanceEstimated: boolean;
+  claimable: boolean;
+  claimError: string | null;
   donation: Donation;
   distanceKm: number;
   travelMins: number;
@@ -110,27 +114,24 @@ export interface DonationMatchResult {
 export function calculateDonationMatches(
   org: User | null | undefined,
   donations: Donation[],
-  maxRadiusKm = 10
+  maxRadiusKm = 10,
+  now: Date = new Date()
 ): DonationMatchResult[] {
   if (!org) return [];
 
   const acceptedCategories = org.acceptedCategories ?? [];
   const storageFacilities = org.storageFacilities ?? [];
-  const remainingCapacity = Math.max(0, (org.maxCapacity ?? 0) - (org.currentLoad ?? 0));
+  const remainingCapacity = getRemainingOrgCapacity(org, donations);
 
-  const scored: DonationMatchResult[] = donations.map((donation) => {
-    const key = `${donation.donorCity}->${org.city}`;
-    const route = (ROAD_DISTANCE_MATRIX as Record<string, { km: number; mins: number }>)[key] || {
-      km: 4.5,
-      mins: 18,
-    };
+  const scored: DonationMatchResult[] = donations.filter((donation) => ['Available', 'Offered'].includes(donation.status)).map((donation) => {
+    const route = getDonationRoute(donation, org);
     const distanceKm = route.km;
     const travelMins = route.mins;
 
     // Hard eligibility filters
     const categoryMatch = acceptedCategories.includes(donation.category);
     const storageCompatible = storageFacilities.includes(donation.storageReq);
-    const capacitySufficient = remainingCapacity >= donation.quantity;
+    const capacitySufficient = Number.isFinite(donation.estimatedServings) && donation.estimatedServings > 0 && remainingCapacity >= donation.estimatedServings;
     const withinRadius = distanceKm <= maxRadiusKm;
 
     // Transparent rule-based scoring (Total = 100 pts)
@@ -152,15 +153,18 @@ export function calculateDonationMatches(
       reasons.push(`${donation.category} fits your ${donation.storageReq} storage`);
     }
     if (capacitySufficient) {
-      reasons.push(`Fits your ${remainingCapacity}-unit free capacity`);
+      reasons.push(`Fits your free capacity of ${remainingCapacity} estimated servings`);
     } else {
-      reasons.push(`Exceeds your free capacity (${remainingCapacity} units)`);
+      reasons.push(`Exceeds your free capacity (${remainingCapacity} estimated servings)`);
     }
-    if (distanceKm <= 2.0) reasons.push(`Very close (${distanceKm} km)`);
-    else reasons.push(`${distanceKm} km (${travelMins} mins travel)`);
-    if (deadlineToday) reasons.push('Deadline is today');
+    if (!Number.isFinite(distanceKm)) reasons.push('Distance unavailable for this route');
+    else reasons.push(`Approx. ${distanceKm} km${route.estimated ? ' straight-line' : ''} (${travelMins} min estimate)`);
 
+    const claimError = getDonationClaimError(org, donation, maxRadiusKm, donations, now);
     return {
+      distanceEstimated: route.estimated,
+      claimError,
+      claimable: claimError === null,
       donation,
       distanceKm,
       travelMins,
@@ -182,6 +186,7 @@ export function calculateDonationMatches(
   });
 
   return scored.sort((a, b) => {
+    if (a.claimable !== b.claimable) return a.claimable ? -1 : 1;
     if (a.withinRadius !== b.withinRadius) return a.withinRadius ? -1 : 1;
     return b.totalScore - a.totalScore;
   });

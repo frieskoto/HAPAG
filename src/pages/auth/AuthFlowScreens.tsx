@@ -1,16 +1,18 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import {
   Heart,
-  Sparkles,
+  Compass,
+  Check,
+  Paperclip,
   ShieldCheck,
   Truck,
   ChevronLeft,
   Mail,
-  Lock,
   Store,
   Building2,
 } from 'lucide-react';
 import type { AuthScreen, Role, User } from '../../types';
+import { validateProfile } from '../../utils/account';
 
 export interface RegistrationFormData {
   name: string;
@@ -32,7 +34,8 @@ interface AuthFlowScreensProps {
   setRegData: Dispatch<SetStateAction<RegistrationFormData>>;
   switchRole: (role: Role) => void;
   showToast: (msg: string, type?: 'success' | 'error' | 'info') => void;
-  onRegisterComplete: (newUser: User) => void;
+  onRegisterComplete: (newUser: User) => boolean;
+  onDemoLogin: (email: string) => void;
 }
 
 export function AuthFlowScreens({
@@ -45,23 +48,26 @@ export function AuthFlowScreens({
   switchRole,
   showToast,
   onRegisterComplete,
+  onDemoLogin,
 }: AuthFlowScreensProps) {
   const [loginEmail, setLoginEmail] = useState('nena.bautista@panaderya-demo.ph');
-  const [loginPass, setLoginPass] = useState('••••••••••••');
-  const [resetEmail, setResetEmail] = useState('');
-  const [otpCode, setOtpCode] = useState(['4', '8', '2', '9']);
+  const [registrationError, setRegistrationError] = useState('');
+  const entityTypes = regRole === 'donor'
+    ? ['Bakery', 'Restaurant', 'Grocery Store', 'Hotel', 'Food Establishment']
+    : ['Community Kitchen', 'Church', 'NGO / Foundation', 'Charitable Institution'];
+  const entityType = entityTypes.includes(regData.entityType) ? regData.entityType : entityTypes[0];
 
   if (authScreen === 'splash') {
     return (
-      <div className="flex-1 bg-gradient-to-b from-[#1E3A5F] via-[#2A4A6E] to-[#1E3A5F] text-white flex flex-col items-center justify-center p-8 text-center">
-        <div className="mb-5 flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl bg-white p-1.5 shadow-2xl">
+        <div className="flex-1 bg-[var(--sapphire-fill)] text-[var(--sapphire-fill-ink)] flex flex-col items-center justify-center p-8 text-center">
+          <div className="mb-5 flex h-24 w-24 items-center justify-center overflow-hidden rounded-[14px] bg-[var(--paper)] p-1.5">
           <img src="/hapag-mark.png" alt="HAPAG logo" className="h-full w-full object-contain" />
         </div>
-        <h1 className="text-3xl font-black tracking-tight mb-1">HAPAG</h1>
-        <p className="text-xs font-medium text-[#DBEAFE] tracking-wide mb-6">
+        <h1 className="text-3xl font-bold tracking-tight mb-1">HAPAG</h1>
+          <p className="text-xs font-medium text-[var(--ice)] tracking-wide mb-6">
           Every Donation Finds a Table.
         </p>
-        <div className="px-4 py-2 rounded-full bg-white/10 text-[11px] text-[#FFFFFF] italic">
+          <div className="px-4 py-2 rounded-full bg-white/10 text-xs text-white italic">
           "Walang Sobrang Pagkain Kung May Nangangailangan."
         </div>
       </div>
@@ -70,10 +76,10 @@ export function AuthFlowScreens({
 
   if (authScreen === 'welcome') {
     return (
-      <div className="flex-1 bg-[#FFFFFF] flex flex-col justify-between p-6 max-w-xl mx-auto w-full overflow-y-auto">
+        <div className="flex-1 bg-[var(--card)] flex flex-col justify-between p-6 max-w-xl mx-auto w-full overflow-y-auto">
         <div className="pt-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DBEAFE] text-[#1E3A5F] text-xs font-bold mb-4">
-            <Heart className="w-3.5 h-3.5 text-[#DC4C3E] fill-[#DC4C3E]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--ice-soft)] text-[var(--sapphire)] text-xs font-bold mb-4">
+            <Heart className="w-3.5 h-3.5" />
             <span>Bayanihan Food Rescue Network</span>
           </div>
           <img
@@ -81,26 +87,26 @@ export function AuthFlowScreens({
             alt="HAPAG — Smart Food Donation"
             className="mb-4 h-28 w-auto"
           />
-          <h1 className="text-2xl font-extrabold text-[#1E3A5F] leading-tight mb-2">
+            <h1 className="text-2xl font-semibold text-[var(--ink)] leading-tight mb-2">
             Walang Sobrang Pagkain Kung May Nangangailangan.
           </h1>
-          <p className="text-xs text-slate-600 leading-relaxed mb-5">
+            <p className="text-xs text-[var(--muted)] leading-relaxed mb-5">
             HAPAG connects bakeries, restaurants, and groceries across the Philippines with verified community kitchens, churches, and NGOs using intelligent SmartMatch routing.
           </p>
 
           <div className="space-y-2.5 mb-6">
             {[
-              { icon: Sparkles, title: 'SmartMatch Prioritization', desc: 'Offers reach every verified organization; SmartMatch ranks them by capacity, storage & deadline.' },
-              { icon: ShieldCheck, title: 'Verified & Food-Safe', desc: 'DTI/DSWD document screening & strict shelf-life validation.' },
-              { icon: Truck, title: 'Coordinated Bayanihan Delivery', desc: 'Real-time tracking from shop counter to community table.' },
+              { icon: Compass, title: 'SmartMatch recommendations', desc: 'Offers reach every verified organization; SmartMatch ranks them by capacity, storage & deadline.' },
+              { icon: ShieldCheck, title: 'Verified partners & food safety', desc: 'DTI/DSWD document screening & strict shelf-life validation.' },
+              { icon: Truck, title: 'Coordinated delivery', desc: 'Real-time tracking from shop counter to community table.' },
             ].map((f, idx) => (
-              <div key={idx} className="p-3 rounded-2xl bg-white border border-[#E2E8F0] flex items-start gap-3 shadow-sm">
-                <div className="p-2 rounded-xl bg-[#DBEAFE]/60 text-[#1E3A5F]">
+              <div key={idx} className="surface p-3 flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-[var(--ice-soft)] text-[var(--sapphire)]">
                   <f.icon className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-[#1E3A5F]">{f.title}</h3>
-                  <p className="text-[11px] text-slate-500">{f.desc}</p>
+                    <h3 className="text-xs font-bold text-[var(--ink)]">{f.title}</h3>
+                    <p className="text-xs text-[var(--muted)]">{f.desc}</p>
                 </div>
               </div>
             ))}
@@ -109,22 +115,24 @@ export function AuthFlowScreens({
 
         <div className="space-y-2.5">
           <button
-            onClick={() => setAuthScreen('role-select')}
-            className="w-full py-3.5 rounded-2xl bg-[#DC4C3E] hover:bg-[#C43F32] text-white font-bold text-sm shadow-lg transition cursor-pointer"
+            aria-label="Back"
+          onClick={() => setAuthScreen('role-select')}
+            className="btn-success w-full py-3.5 text-sm"
           >
             Create an Account
           </button>
           <button
-            onClick={() => setAuthScreen('login')}
-            className="w-full py-3.5 rounded-2xl bg-[#1E3A5F] hover:bg-[#3B6EA5] text-white font-bold text-sm transition cursor-pointer"
+            aria-label="Back"
+          onClick={() => setAuthScreen('login')}
+            className="btn-success w-full py-3.5 text-sm"
           >
-            Log In
+            Log in
           </button>
           <button
             onClick={() => setAuthScreen('app')}
-            className="w-full py-2 text-xs font-bold text-[#3B6EA5] hover:underline cursor-pointer"
+              className="min-h-11 w-full py-2 text-xs font-bold text-[var(--sapphire)] hover:underline cursor-pointer"
           >
-            Return to Interactive Demo Dashboard →
+            Return to demo
           </button>
         </div>
       </div>
@@ -133,95 +141,67 @@ export function AuthFlowScreens({
 
   if (authScreen === 'login') {
     return (
-      <div className="flex-1 bg-[#FFFFFF] p-6 max-w-xl mx-auto w-full flex flex-col justify-between overflow-y-auto">
+        <div className="flex-1 bg-[var(--card)] p-6 max-w-xl mx-auto w-full flex flex-col justify-between overflow-y-auto">
         <div>
           <button
-            onClick={() => setAuthScreen('welcome')}
-            className="p-2 rounded-xl bg-[#F8FAFC] text-[#1E3A5F] mb-5 cursor-pointer"
+            aria-label="Back"
+          onClick={() => setAuthScreen('welcome')}
+            className="btn-secondary min-h-11 min-w-11 p-2 mb-5 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <h2 className="text-2xl font-extrabold text-[#1E3A5F] mb-1">Welcome Back</h2>
-          <p className="text-xs text-slate-500 mb-6">Sign in to continue sharing surplus food with communities.</p>
+            <h2 className="text-2xl font-semibold text-[var(--ink)] mb-1">Open a demo account</h2>
+            <p className="text-xs text-[var(--muted)] mb-6">Use the email for a local sample or registered demo account.</p>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#1E3A5F] mb-1">Email Address</label>
-              <div className="flex items-center gap-2 px-3.5 py-3 rounded-2xl bg-white border border-[#E2E8F0]">
-                <Mail className="w-4 h-4 text-slate-400" />
-                <input
-                  type="email"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  className="w-full text-xs focus:outline-none"
-                />
+                <label htmlFor="login-email" className="block text-xs font-bold text-[var(--ink)] mb-1">Email address</label>
+                <div className="flex items-center gap-2 px-3.5 py-3 rounded-[14px] bg-[var(--paper)] border border-[var(--line)]">
+                  <Mail className="w-4 h-4" />
+                  <input
+                    type="email"
+                    id="login-email"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    className="w-full min-h-11 text-base focus:outline-none focus:ring-2 focus:ring-[var(--sapphire)] focus:ring-offset-2"
+                  />
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#1E3A5F] mb-1">Password</label>
-              <div className="flex items-center gap-2 px-3.5 py-3 rounded-2xl bg-white border border-[#E2E8F0]">
-                <Lock className="w-4 h-4 text-slate-400" />
-                <input
-                  type="password"
-                  value={loginPass}
-                  onChange={(e) => setLoginPass(e.target.value)}
-                  className="w-full text-xs focus:outline-none"
-                />
-              </div>
-              <div className="text-right mt-1.5">
-                <button
-                  onClick={() => setAuthScreen('forgot-password')}
-                  className="text-[11px] font-bold text-[#DC4C3E] hover:underline cursor-pointer"
-                >
-                  Forgot Password?
-                </button>
-              </div>
-            </div>
+              <p className="text-sm leading-relaxed text-[var(--muted)]">Open an account saved in this browser. This demo does not verify passwords or connect to an authentication service.</p>
+            <button onClick={() => onDemoLogin(loginEmail)} className="btn-success w-full px-4 py-3 text-sm">Open demo account</button>
+              <button onClick={() => setAuthScreen('forgot-password')} className="min-h-11 text-sm text-[var(--sapphire)] underline cursor-pointer">About account access</button>
 
-            <button
-              onClick={() => {
-                if (!loginEmail.includes('@')) {
-                  showToast('Please enter a valid email address.', 'error');
-                  return;
-                }
-                showToast('Signed in successfully!', 'success');
-                setAuthScreen('app');
-              }}
-              className="w-full py-3.5 rounded-2xl bg-[#1E3A5F] text-white font-bold text-sm shadow-md hover:bg-[#3B6EA5] transition cursor-pointer"
-            >
-              Sign In to HAPAG
-            </button>
-
-            <div className="pt-3 border-t border-[#E2E8F0]">
-              <p className="text-[11px] font-bold text-slate-500 mb-2 text-center">Quick Demo Role Login</p>
+              <div className="pt-3 border-t border-[var(--line)]">
+                <p className="text-xs font-bold text-[var(--muted)] mb-2 text-center">Switch demo role</p>
               <div className="grid grid-cols-2 gap-2">
                 {([
-                  { role: 'donor', label: 'Panaderya (Shop)' },
-                  { role: 'organization', label: 'Pasay Kitchen (Org)' },
-                  { role: 'volunteer', label: 'Kuya Marco (Rider)' },
-                  { role: 'admin', label: 'Ate Clarissa (Admin)' },
+                  { role: 'donor', label: 'Shop' },
+                  { role: 'organization', label: 'Organization' },
+                  { role: 'volunteer', label: 'Volunteer' },
+                  { role: 'admin', label: 'Admin' },
                 ] as const).map((item) => (
                   <button
                     key={item.role}
                     onClick={() => switchRole(item.role)}
-                    className="py-2 px-3 rounded-xl bg-[#F8FAFC] hover:bg-[#DBEAFE] text-[#1E3A5F] text-[11px] font-bold transition cursor-pointer"
+                    className="btn-secondary min-h-11 py-2 px-3 text-xs transition cursor-pointer"
                   >
                     {item.label}
                   </button>
                 ))}
               </div>
+                <p className="mt-2 text-center text-xs text-[var(--muted)]">Returns to the last account opened for that role.</p>
             </div>
           </div>
         </div>
 
-        <p className="text-center text-xs text-slate-500 pt-4">
+          <p className="text-center text-xs text-[var(--muted)] pt-4">
           New to HAPAG?{' '}
           <button
-            onClick={() => setAuthScreen('role-select')}
-            className="font-bold text-[#DC4C3E] underline cursor-pointer"
+          onClick={() => setAuthScreen('role-select')}
+            className="min-h-11 font-bold text-[var(--terracotta)] underline cursor-pointer"
           >
-            Register Account
+            Register account
           </button>
         </p>
       </div>
@@ -254,15 +234,16 @@ export function AuthFlowScreens({
     ];
 
     return (
-      <div className="flex-1 bg-[#FFFFFF] p-6 max-w-xl mx-auto w-full overflow-y-auto">
+        <div className="flex-1 bg-[var(--card)] p-6 max-w-xl mx-auto w-full overflow-y-auto">
         <button
+          aria-label="Back"
           onClick={() => setAuthScreen('welcome')}
-          className="p-2 rounded-xl bg-[#F8FAFC] text-[#1E3A5F] mb-4 cursor-pointer"
+          className="btn-secondary min-h-11 min-w-11 p-2 mb-4 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
-        <h2 className="text-xl font-extrabold text-[#1E3A5F] mb-1">Choose Your Account Type</h2>
-        <p className="text-xs text-slate-500 mb-5">
+          <h2 className="text-xl font-semibold text-[var(--ink)] mb-1">Choose your account type</h2>
+          <p className="text-xs text-[var(--muted)] mb-5">
           All Shops and Organizations undergo document verification to ensure food safety & trust.
         </p>
 
@@ -271,33 +252,35 @@ export function AuthFlowScreens({
             const Icon = r.icon;
             const selected = regRole === r.id;
             return (
-              <div
+              <button
+                type="button"
+                aria-pressed={selected}
                 key={r.id}
-                onClick={() => setRegRole(r.id)}
-                className={`p-4 rounded-2xl border-2 transition cursor-pointer ${
+                onClick={() => { setRegRole(r.id); setRegistrationError(''); setRegData(prev => ({ ...prev, entityType: r.id === 'donor' ? 'Bakery' : r.id === 'organization' ? 'Community Kitchen' : '' })); }}
+                className={`w-full text-left p-4 rounded-[14px] border-2 transition cursor-pointer ${
                   selected
-                    ? 'border-[#DC4C3E] bg-white shadow-md'
-                    : 'border-[#E2E8F0] bg-white/70 hover:border-[#3B6EA5]'
+                      ? 'border-[var(--terracotta)] bg-[var(--paper)] '
+                      : 'border-[var(--line)] bg-[var(--paper)] hover:border-[var(--sapphire)]'
                 }`}
               >
                 <div className="flex items-center gap-3 mb-1.5">
-                  <div className={`p-2.5 rounded-xl ${selected ? 'bg-[#DC4C3E] text-white' : 'bg-[#DBEAFE] text-[#1E3A5F]'}`}>
+                    <div className={`p-2.5 rounded-xl ${selected ? 'bg-[var(--terracotta-fill)] text-[var(--terracotta-fill-ink)]' : 'bg-[var(--ice-soft)] text-[var(--sapphire)]'}`}>
                     <Icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-extrabold text-[#1E3A5F]">{r.title}</h3>
-                    <p className="text-[11px] font-semibold text-[#3B6EA5]">{r.subtitle}</p>
+                      <h3 className="text-sm font-semibold text-[var(--ink)]">{r.title}</h3>
+                      <p className="text-xs font-semibold text-[var(--sapphire)]">{r.subtitle}</p>
                   </div>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">{r.desc}</p>
-              </div>
+                  <p className="text-xs text-[var(--muted)] leading-relaxed">{r.desc}</p>
+              </button>
             );
           })}
         </div>
 
         <button
           onClick={() => setAuthScreen('register')}
-          className="w-full py-3.5 rounded-2xl bg-[#1E3A5F] text-white font-bold text-sm shadow-md hover:bg-[#3B6EA5] transition cursor-pointer"
+          className="btn-success w-full py-3.5 text-sm"
         >
           Continue as {regRole === 'donor' ? 'Shop' : regRole === 'organization' ? 'Organization' : 'Volunteer'}
         </button>
@@ -309,72 +292,61 @@ export function AuthFlowScreens({
     return (
       <div className="flex-1 bg-[#FFFFFF] p-6 max-w-xl mx-auto w-full overflow-y-auto">
         <button
+          aria-label="Back"
           onClick={() => setAuthScreen('role-select')}
-          className="p-2 rounded-xl bg-[#F8FAFC] text-[#1E3A5F] mb-4 cursor-pointer"
+          className="btn-secondary min-h-11 min-w-11 p-2 mb-4 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
-        <h2 className="text-xl font-extrabold text-[#1E3A5F] mb-1">
+        <h2 className="text-xl font-semibold text-[#1E3A5F] mb-1">
           {regRole === 'donor'
-            ? 'Shop Registration'
+            ? 'Shop registration'
             : regRole === 'organization'
-            ? 'Organization Registration'
-            : 'Volunteer Registration'}
+            ? 'Organization registration'
+            : 'Volunteer registration'}
         </h2>
-        <p className="text-xs text-slate-500 mb-4">Complete your profile details for admin verification.</p>
+        <p className="text-xs text-slate-500 mb-4">Create a local demo profile for sample admin review. No email is sent.</p>
 
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-bold text-[#1E3A5F] mb-1">Representative Full Name *</label>
+            <label htmlFor="registration-name" className="block text-xs font-bold text-[#1E3A5F] mb-1">Representative full name *</label>
             <input
               type="text"
               placeholder="e.g., Juan Dela Cruz"
-              value={regData.name}
+              id="registration-name"
+                  value={regData.name}
               onChange={(e) => setRegData({ ...regData, name: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
+              className="form-field w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
             />
           </div>
 
           {regRole !== 'volunteer' && (
             <>
               <div>
-                <label className="block text-xs font-bold text-[#1E3A5F] mb-1">
-                  {regRole === 'donor' ? 'Business / Establishment Name *' : 'Organization / Kitchen Name *'}
+                <label htmlFor="registration-entity" className="block text-xs font-bold text-[#1E3A5F] mb-1">
+                  {regRole === 'donor' ? 'Business / establishment name *' : 'Organization / kitchen name *'}
                 </label>
                 <input
                   type="text"
                   placeholder={regRole === 'donor' ? 'e.g., Panaderya sa Kanto' : 'e.g., San Isidro Community Kitchen'}
+                  id="registration-entity"
                   value={regData.entityName}
                   onChange={(e) => setRegData({ ...regData, entityName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
+                  className="form-field w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#1E3A5F] mb-1">
-                  {regRole === 'donor' ? 'Business Type' : 'Organization Type'}
+                <label htmlFor="registration-type" className="block text-xs font-bold text-[#1E3A5F] mb-1">
+                  {regRole === 'donor' ? 'Business type' : 'Organization type'}
                 </label>
                 <select
-                  value={regData.entityType}
+                  id="registration-type"
+                  value={entityType}
                   onChange={(e) => setRegData({ ...regData, entityType: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
+                  className="form-field w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
                 >
-                  {regRole === 'donor' ? (
-                    <>
-                      <option>Bakery</option>
-                      <option>Restaurant</option>
-                      <option>Grocery Store</option>
-                      <option>Hotel</option>
-                      <option>Food Establishment</option>
-                    </>
-                  ) : (
-                    <>
-                      <option>Community Kitchen</option>
-                      <option>Church</option>
-                      <option>NGO / Foundation</option>
-                      <option>Charitable Institution</option>
-                    </>
-                  )}
+                  {entityTypes.map(type => <option key={type}>{type}</option>)}
                 </select>
               </div>
             </>
@@ -382,23 +354,25 @@ export function AuthFlowScreens({
 
           {regRole === 'organization' && (
             <div>
-              <label className="block text-xs font-bold text-[#1E3A5F] mb-1">Estimated People Served Daily</label>
+              <label htmlFor="registration-people" className="block text-xs font-bold text-[#1E3A5F] mb-1">Estimated people served daily</label>
               <input
                 type="number"
-                value={regData.peopleServed}
+                id="registration-people"
+                  value={regData.peopleServed}
                 onChange={(e) => setRegData({ ...regData, peopleServed: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
+                className="form-field w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
               />
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-xs font-bold text-[#1E3A5F] mb-1">City *</label>
+              <label htmlFor="registration-city" className="block text-xs font-bold text-[#1E3A5F] mb-1">City *</label>
               <select
-                value={regData.city}
+                id="registration-city"
+                  value={regData.city}
                 onChange={(e) => setRegData({ ...regData, city: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
+                className="form-field w-full px-3 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
               >
                 <option>Makati</option>
                 <option>Pasay</option>
@@ -409,84 +383,93 @@ export function AuthFlowScreens({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#1E3A5F] mb-1">Mobile Number *</label>
+              <label htmlFor="registration-phone" className="block text-xs font-bold text-[#1E3A5F] mb-1">Mobile number *</label>
               <input
-                type="text"
+                type="tel"
                 placeholder="+63 917 000 0000"
-                value={regData.phone}
+                id="registration-phone"
+                  value={regData.phone}
                 onChange={(e) => setRegData({ ...regData, phone: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
+                className="form-field w-full px-3 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#1E3A5F] mb-1">Email Address *</label>
+            <label htmlFor="registration-email" className="block text-xs font-bold text-[#1E3A5F] mb-1">Email address *</label>
             <input
               type="email"
               placeholder="name@domain.ph"
-              value={regData.email}
+              id="registration-email"
+                  value={regData.email}
               onChange={(e) => setRegData({ ...regData, email: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
+              className="form-field w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E2E8F0] text-xs"
             />
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-dashed border-[#3B6EA5]">
+          <div className="p-3.5 rounded-[14px] bg-[#F8FAFC] border border-dashed border-[#3B6EA5]">
             <p className="text-xs font-bold text-[#1E3A5F] mb-1">
               {regRole === 'donor'
-                ? 'Verification Documents (DTI/SEC + Sanitary Permit)'
+                ? 'Sample shop verification documents'
                 : regRole === 'organization'
-                ? 'Verification Documents (DSWD / SEC / Barangay Endorsement)'
-                : 'Valid Government ID and Drivers License'}
+                ? 'Sample organization verification documents'
+                : 'Sample volunteer verification documents'}
             </p>
             <button
               type="button"
               onClick={() => setRegData({ ...regData, docUploaded: true })}
-              className={`mt-1 w-full py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-2 min-h-11 mt-1 w-full py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                 regData.docUploaded
                   ? 'bg-[#3B6EA5] text-white'
                   : 'bg-white text-[#1E3A5F] border border-[#E2E8F0]'
               }`}
             >
-              {regData.docUploaded ? '✓ Verification PDF Attached' : '+ Attach Verification Documents'}
+              {regData.docUploaded ? <Check className="h-4 w-4" aria-hidden="true" /> : <Paperclip className="h-4 w-4" aria-hidden="true" />}
+              {regData.docUploaded ? 'Sample documents selected' : 'Use sample verification documents'}
             </button>
           </div>
 
+          {registrationError && <p role="alert" className="form-error">{registrationError}</p>}
           <button
             onClick={() => {
-              if (!regData.name || !regData.email) {
-                showToast('Please enter your name and email address.', 'error');
-                return;
-              }
+              const profileError = validateProfile({
+                name: regData.name, email: regData.email, phone: regData.phone, city: regData.city,
+                ...(regRole === 'donor' ? { businessName: regData.entityName } : {}),
+                ...(regRole === 'organization' ? { orgName: regData.entityName } : {}),
+              });
+              const peopleServed = Number(regData.peopleServed);
+              const error = profileError || (!regData.docUploaded ? 'Select sample verification documents to continue.' : '') ||
+                (regRole === 'organization' && (!Number.isFinite(peopleServed) || peopleServed < 0) ? 'Enter a valid non-negative number of people served.' : '');
+              setRegistrationError(error);
+              if (error) { showToast(error, 'error'); return; }
               onRegisterComplete({
                 id: `user-new-${Date.now()}`,
                 role: regRole,
-                name: regData.name,
-                businessName: regRole === 'donor' ? regData.entityName || `${regData.name}'s Shop` : undefined,
-                orgName: regRole === 'organization' ? regData.entityName || `${regData.name} Foundation` : undefined,
-                email: regData.email,
-                phone: regData.phone || '+63 917 555 0199',
-                city: regData.city,
-                barangay: `Brgy. Central, ${regData.city}`,
-                exactAddress: `123 Main St., ${regData.city}`,
-                coords: { x: 50, y: 50 },
+                name: regData.name.trim(),
+                businessName: regRole === 'donor' ? regData.entityName.trim() : undefined,
+                businessType: regRole === 'donor' ? entityType : undefined,
+                orgName: regRole === 'organization' ? regData.entityName.trim() : undefined,
+                orgType: regRole === 'organization' ? entityType : undefined,
+                email: regData.email.trim(),
+                phone: regData.phone.trim(),
+                city: regData.city.trim(),
                 verified: false,
                 verificationStatus: 'Pending',
-                peopleServed: Number(regData.peopleServed) || 80,
+                peopleServed: regRole === 'organization' ? peopleServed : undefined,
                 urgency: 'Moderate',
-                acceptedCategories: ['Bread and Bakery', 'Prepared Meals', 'Canned Goods'],
-                maxCapacity: 150,
-                currentLoad: 20,
-                storageFacilities: ['Ambient', 'Chilled'],
-                hasTransport: true,
-                documents: ['Submitted Online Permit Package 2026'],
-                joinedDate: '2026-11-29',
+                acceptedCategories: [],
+                maxCapacity: 0,
+                currentLoad: 0,
+                storageFacilities: [],
+                hasTransport: false,
+                documents: ['Sample verification documents (demo only)'],
+                joinedDate: new Date().toISOString(),
                 suspended: false,
               });
             }}
-            className="w-full py-3.5 rounded-2xl bg-[#DC4C3E] text-white font-bold text-sm shadow-md hover:bg-[#C43F32] transition cursor-pointer"
+            className="btn-success w-full py-3.5 text-sm"
           >
-            Submit Registration
+            Submit registration
           </button>
         </div>
       </div>
@@ -495,75 +478,23 @@ export function AuthFlowScreens({
 
   if (authScreen === 'forgot-password') {
     return (
-      <div className="flex-1 bg-[#FFFFFF] p-6 max-w-xl mx-auto w-full">
-        <button
-          onClick={() => setAuthScreen('login')}
-          className="p-2 rounded-xl bg-[#F8FAFC] text-[#1E3A5F] mb-5 cursor-pointer"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-        <h2 className="text-xl font-extrabold text-[#1E3A5F] mb-1">Reset Password</h2>
-        <p className="text-xs text-slate-500 mb-5">
-          Enter your registered email address and we will send a password recovery link.
-        </p>
-        <input
-          type="email"
-          placeholder="Enter your email..."
-          value={resetEmail}
-          onChange={(e) => setResetEmail(e.target.value)}
-          className="w-full px-3.5 py-3 rounded-2xl bg-white border border-[#E2E8F0] text-xs mb-4"
-        />
-        <button
-          onClick={() => {
-            showToast('Password reset link sent to your email!', 'success');
-            setAuthScreen('login');
-          }}
-          className="w-full py-3.5 rounded-2xl bg-[#1E3A5F] text-white font-bold text-sm cursor-pointer"
-        >
-          Send Reset Link
-        </button>
+      <div className="flex-1 bg-white p-6 max-w-xl mx-auto w-full space-y-5">
+        <button aria-label="Back to demo login" onClick={() => setAuthScreen('login')} className="btn-secondary min-w-11 p-2"><ChevronLeft className="h-4 w-4" /></button>
+        <h2 className="text-xl font-semibold">About demo account access</h2>
+        <p className="text-sm leading-relaxed text-slate-600">This prototype uses local demo profiles. It does not store passwords or send password reset emails. Open a saved account using its email address, or choose one of the sample roles.</p>
+        <p className="text-sm leading-relaxed text-slate-600">Accounts are saved only in this browser and are removed when demo data is reset.</p>
+        <button onClick={() => setAuthScreen('login')} className="btn-success w-full px-4 py-3 text-sm">Choose a demo account</button>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 bg-[#FFFFFF] p-6 max-w-xl mx-auto w-full flex flex-col justify-between">
-      <div>
-        <div className="w-14 h-14 rounded-2xl bg-[#DBEAFE] text-[#1E3A5F] flex items-center justify-center mb-4">
-          <Mail className="w-7 h-7" />
-        </div>
-        <h2 className="text-xl font-extrabold text-[#1E3A5F] mb-1">Verify Your Email</h2>
-        <p className="text-xs text-slate-600 leading-relaxed mb-5">
-          We sent a 4-digit verification code to <span className="font-bold">{regData.email || 'your email'}</span>. Your account is also queued for HAPAG Admin verification.
-        </p>
-
-        <div className="flex gap-3 justify-center mb-6">
-          {otpCode.map((digit, i) => (
-            <input
-              key={i}
-              type="text"
-              maxLength={1}
-              value={digit}
-              onChange={(e) => {
-                const next = [...otpCode];
-                next[i] = e.target.value;
-                setOtpCode(next);
-              }}
-              className="w-12 h-14 text-center text-lg font-extrabold rounded-2xl bg-white border-2 border-[#3B6EA5] text-[#1E3A5F]"
-            />
-          ))}
-        </div>
-
-        <button
-          onClick={() => {
-            showToast('Email verified! Pending admin permit review.', 'success');
-            setAuthScreen('app');
-          }}
-          className="w-full py-3.5 rounded-2xl bg-[#DC4C3E] text-white font-bold text-sm shadow-md cursor-pointer"
-        >
-          Verify & Continue to App
-        </button>
-      </div>
+    <div className="flex-1 bg-white p-6 max-w-xl mx-auto w-full space-y-5">
+      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#DBEAFE] text-[#1E3A5F]"><Check className="h-6 w-6" aria-hidden="true" /></div>
+      <h2 className="text-xl font-semibold">Registration saved</h2>
+      <p className="text-sm leading-relaxed text-slate-600">Your local demo profile for <strong>{regData.email}</strong> is saved and pending sample admin review. No verification email has been sent.</p>
+      <p className="text-sm leading-relaxed text-slate-600">Open your profile to add contact and location details. Shops and organizations need admin approval before posting or claiming donations.</p>
+      <button onClick={() => onDemoLogin(regData.email)} className="btn-success w-full px-4 py-3 text-sm">Open demo account</button>
     </div>
   );
 }

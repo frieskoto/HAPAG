@@ -23,6 +23,7 @@ pnpm-debug.log*
 .freebuff/
 .superpowers/
 .cloud-attachments/
+.backups/
 
 # Editor & OS files
 .vscode/*

@@ -35,7 +35,7 @@ Transparent scoring breakdown shown to all users.
 - Accept nearby pickup & delivery tasks
 - Real-time navigation to donor → recipient
 - Photo confirmation of pickup & delivery condition
-- Delivery history & performance ratings
+- Delivery history with photo-verified completions
 
 #### 👨‍💼 Administrators
 - Verify donors, organizations, volunteers (document review)
@@ -149,14 +149,14 @@ The palette is a 60 / 20 / 10 / 10 split.
 - **Soft Ice Blue** `#DBEAFE` / `#EFF6FF`: active tab highlights, SmartMatch info panels, map routes, trust/verification badges, secondary buttons (`--ice`, `--ice-soft`)
 
 **10% — primary action accent (warm terracotta coral)**
-- **Warm Terracotta Coral** `#DC4C3E` (hover `#C43F32`): Post Donation, Accept Offer, Confirm Pickup/Delivery, urgent collection-deadline badges (`--terracotta`)
-- **Soft Blush Tint** `#FEF2F2`: accepted / deadline surfaces (`--blush`)
+- **Warm Terracotta Coral** `#C44738` (hover `#C43F32`): Post Donation, Accept Offer, Confirm Pickup/Delivery, urgent collection-deadline badges (`--terracotta`)
+- **Soft Blush Tint** `#FEF2F2`: urgent deadline surfaces (`--blush`)
 
 **10% — secondary highlight accent (warm marigold honey)**
 - **Warm Marigold Honey** `#E59F1C`: SmartMatch recommendation badges, volunteer route markers, pending verification alerts (`--marigold`)
 - **Soft Cream-Gold Tint** `#FFFBEB`: pending / priority reminder surfaces (`--cream`)
 
-Text is Deep Sapphire Slate `#1E3A5F`, muted `#64748B`, faint `#94A3B8`.
+Text is Deep Sapphire Slate `#1E3A5F`, muted `#64748B`, faint `#64748B`.
 
 ### Typography
 - **Headings and figures**: Bricolage Grotesque (500/600/700), tight tracking, tabular numerals via `.num`
@@ -215,7 +215,7 @@ Full details: [docs/ui-copy-and-layout.md](docs/ui-copy-and-layout.md)
 1. **Home Tab**: View assigned deliveries & earning summary
 2. **Assignments Tab**: Accept/reject upcoming pickups
    - See pickup location, recipient, food type, travel distance
-3. **Activities Tab**: History of past deliveries with ratings
+3. **Activities Tab**: History of past deliveries with photo proof and completion status
 
 ### For Admins
 1. **Home**: System-wide stats (users, donations, issues) with the platform overview map in the right-hand panel
@@ -390,3 +390,12 @@ Use, modify, and share freely for charitable food donation purposes.
 **Last Updated**: 2026-11-29  
 **Maintainer**: frieskoto  
 **Status**: Active Development 🚀
+
+### Unified local demo flows (2026-11-30)
+All roles share account/profile/settings controls and the same card, form, button, and labeling conventions. Profile edits and unread-badge preferences persist in this browser. Local demo login selects the entered saved email; it is not production authentication and sends no email. New profiles await sample Admin review.
+
+Posting supports editable pickup city/area/address, quantity/unit and estimated servings, storage/allergens, and actual safe collection dates. Claims use shared eligibility and reserve capacity in estimated servings. Pickup schedules require verified available volunteers and valid times. Historical sample listings may now show expired/unclaimable reasons rather than bypassing the real clock; post a fresh donation to test the active flow.
+
+Impact reports use completed records and real calendar filters, with missing-date limitations disclosed. Backup for the version before this pass: `.backups/unified-flows-20261130/before.zip`; the adjacent `restore.ps1` restores it and preserves replaced files separately. The original pre-look backup is also retained.
+### Browser navigation and adaptive layout
+Pages now have named role URLs, working browser Back/Forward, direct links, and browser titles. Real navigation anchors support opening a page in a new tab. Desktop/sidebar and mobile/bottom navigation share names and semantic icon colors. Single-column pages are centered; dashboards expand with the viewport. See [docs/browser-routes.md](docs/browser-routes.md) for the route/file map and production SPA fallback requirement.

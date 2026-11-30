@@ -3,6 +3,8 @@ export interface DonationSafetyInput {
   quantity: number;
   expiryDateTime: string;
   safetyConfirmed: boolean;
+  prepDateTime?: string;
+  collectionDeadline?: string;
 }
 
 export interface DonationSafetyResult {
@@ -31,6 +33,20 @@ export function validateDonationSafety(
       valid: false,
       error: 'Please confirm the food safety and condition checklist before posting.',
     };
+  }
+
+  if (input.prepDateTime !== undefined) {
+    const prepared = new Date(input.prepDateTime).getTime();
+    if (!Number.isFinite(prepared) || prepared > now.getTime() || prepared >= expiry.getTime()) {
+      return { valid: false, error: 'Enter a valid preparation time at or before now and before expiry.' };
+    }
+  }
+
+  if (input.collectionDeadline !== undefined) {
+    const deadline = new Date(input.collectionDeadline).getTime();
+    if (!Number.isFinite(deadline) || deadline <= now.getTime() || deadline > expiry.getTime()) {
+      return { valid: false, error: 'Choose a collection deadline in the future, at or before expiry.' };
+    }
   }
 
   return { valid: true };

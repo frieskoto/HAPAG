@@ -16,6 +16,16 @@
       rel="stylesheet"
     />
     <title>HAPAG — Surplus food, claimed nearby</title>
+    <script>
+      // Apply the saved theme before first paint so dark mode never flashes light.
+      try {
+        if (JSON.parse(localStorage.getItem('hapag_v1_dark_mode')) === true) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch (error) {
+        /* storage can be unavailable in private mode */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
